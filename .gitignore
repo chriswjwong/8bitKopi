@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.log
+.env
+.env.*
+
+# reference screenshots from other games: keep local, not in the public repo
+docs/style-refs/

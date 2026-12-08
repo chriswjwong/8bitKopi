@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&amp;family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;padding:0;background:#2a2227;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overscroll-behavior:none;font-family:'Nunito',system-ui,sans-serif;}
+button{font-family:inherit;}
+.px{font-family:'Pixelify Sans','Nunito',sans-serif;}
+.pill{background:#fffdf8;border-radius:999px;box-shadow:0 4px 0 rgba(60,40,40,.18),0 10px 24px rgba(60,30,40,.18);}
+.card{background:#fffdf8;border-radius:22px;box-shadow:0 5px 0 rgba(60,40,40,.16),0 14px 34px rgba(50,25,35,.22);}
+.rbtn{width:56px;height:56px;border-radius:50%;border:0;background:#fffdf8;box-shadow:0 4px 0 rgba(60,40,40,.18),0 10px 24px rgba(60,30,40,.18);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+.rbtn:focus-visible,.cta:focus-visible{outline:3px solid #2d6a5a;outline-offset:3px;}
+.cta{cursor:pointer;border:0;border-radius:16px;}
+@keyframes floatUp{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+@keyframes pulse{50%{transform:scale(1.03)}}
+@keyframes banner{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08);opacity:1}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-60%) scale(1);opacity:0}}
+@keyframes pop{0%{transform:translate(-50%,-100%) scale(.6);opacity:0}100%{transform:translate(-50%,-100%) scale(1);opacity:1}}
+</style>
+</helmet>
+<div style="width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; background: #2a2227; overflow: hidden; position: relative">
+<div style="position:relative; width:{{boxW}}px; height:{{boxH}}px;">
+<div style="position:absolute; left:0; top:0; width:{{stageW}}px; height:{{stageH}}px; transform-origin:0 0; transform:scale({{scale}}); overflow:hidden; background:#f3e9e4; user-select:none; touch-action:manipulation;">
+
+  <!-- 3D SCENE -->
+  <div style="position:absolute; left:0; top:0; width:{{sceneW}}px; height:{{sceneH}}px; overflow:hidden; background:#efe2dc;">
+    <div ref="{{ hostRef }}" aria-hidden="true" style="position:absolute; left:0; top:0; width:{{sceneW}}px; height:{{sceneH}}px;"></div>
+    <sc-if value="{{ show3dMsg }}" hint-placeholder-val="{{ false }}">
+      <div class="px" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:#2d6a5a; background:#efe2dc; text-align:center; padding:24px; box-sizing:border-box;">{{ msg3d }}</div>
+    </sc-if>
+
+    <!-- little thought bubbles over the queue -->
+    <sc-for list="{{ qBubbles }}" as="q" hint-placeholder-count="0">
+      <div ref="{{ q.ref }}" style="{{ q.style }}">
+        <div style="background:#fffdf8; border-radius:10px; padding:3px 8px; font-size:15px; font-weight:900; color:#2d2a26; line-height:18px; min-width:18px; text-align:center; box-shadow:0 3px 0 rgba(40,30,30,.25);">{{ q.icon }}</div>
+        <div style="width:0; height:0; margin:0 auto; border-left:6px solid transparent; border-right:6px solid transparent; border-top:7px solid #fffdf8;"></div>
+      </div>
+    </sc-for>
+
+    <!-- diners chatting -->
+    <sc-for list="{{ chatBubbles }}" as="cb" hint-placeholder-count="0">
+      <div ref="{{ cb.ref }}" style="{{ cb.style }}">
+        <div style="background:#fffdf8; border-radius:12px; padding:6px 10px; width:max-content; max-width:190px; font-size:13px; font-weight:800; color:#2d2a26; line-height:1.25; box-shadow:0 3px 0 rgba(40,30,30,.22); text-wrap:pretty;">{{ cb.text }}</div>
+        <div style="width:0; height:0; margin:0 auto; border-left:7px solid transparent; border-right:7px solid transparent; border-top:8px solid #fffdf8;"></div>
+      </div>
+    </sc-for>
+
+    <!-- order card above the front customer -->
+    <sc-if value="{{ showSceneBubble }}" hint-placeholder-val="{{ false }}">
+      <div ref="{{ cardRef }}" style="position:absolute; left:{{bubbleX}}px; top:{{bubbleY}}px; width:{{bubbleW}}px; transform:{{bubbleTf}}; z-index:8; pointer-events:none;">
+        <div class="card" style="position:relative; padding:12px 16px 14px; box-sizing:border-box;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+            <div style="font-size:12px; font-weight:900; letter-spacing:1px; color:#8a7470; text-transform:uppercase; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ bubbleName }}</div>
+            <div style="width:84px; height:9px; border-radius:9px; background:#efe4df; overflow:hidden;"><div style="height:100%; width:{{patiencePct}}%; background:{{patienceColor}}; border-radius:9px;"></div></div>
+          </div>
+          <div style="font-size:{{bubbleFont}}px; font-weight:900; color:{{bubbleColor}}; line-height:1.2; text-wrap:pretty;">{{ bubbleText }}</div>
+          <sc-if value="{{ showChips }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; gap:6px; margin-top:9px; flex-wrap:wrap;">
+              <sc-for list="{{ chips }}" as="h" hint-placeholder-count="2">
+                <div style="display:flex; align-items:center; gap:6px; padding:3px 10px 3px 3px; border-radius:10px; background:{{h.bg}}; border:2px solid {{h.border}};">
+                  <div style="font-family:'Nunito',system-ui,sans-serif; font-size:14px; font-weight:900; min-width:22px; height:22px; padding:0 4px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; background:#2d2a26; color:#fff; border-radius:7px;">{{ h.key }}</div>
+                  <div style="font-size:13px; font-weight:800; color:#2d2a26;">{{ h.name }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <div style="{{ tailStyle }}"></div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- uncle bubble -->
+    <sc-if value="{{ showSceneULine }}" hint-placeholder-val="{{ false }}">
+      <div ref="{{ uRef }}" style="position:absolute; left:{{uLineX}}px; top:{{uLineY}}px; transform:translate(-50%,-100%); z-index:9; pointer-events:none; animation:pop .15s ease-out both;">
+        <div class="px" style="background:{{uLineBg}}; color:{{uLineColor}}; font-size:20px; font-weight:700; padding:8px 14px; border-radius:14px; white-space:nowrap; box-shadow:0 4px 0 rgba(40,30,30,.25);">{{ uLine }}</div>
+        <div style="width:0; height:0; margin:0 auto; border-left:8px solid transparent; border-right:8px solid transparent; border-top:9px solid {{uLineBg}};"></div>
+      </div>
+    </sc-if>
+
+    {{ floatEl }}
+    {{ bannerEl }}
+  </div>
+
+  <!-- HUD pill (top-left) -->
+  <div class="pill" style="position:absolute; left:16px; top:14px; height:56px; display:flex; align-items:center; gap:{{hudGap}}px; padding:0 8px 0 16px; z-index:20; color:#2d2a26;">
+    <div style="display:flex; align-items:center; gap:7px;">
+      <div style="width:26px; height:26px; border-radius:50%; background:#e8b23a; box-shadow:inset 0 -3px 0 #b9821c; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; color:#8a5a12;">$</div>
+      <div class="px" style="font-size:26px; font-weight:700;">{{ moneyText }}</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <div style="font-size:22px; color:#f2b52a; line-height:1;" aria-hidden="true">★</div>
+      <div class="px" style="font-size:24px; font-weight:700;">{{ ratingText }}</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:7px;">
+      <div style="width:24px; height:24px; border-radius:6px; border:3px solid #2d2a26; box-sizing:border-box; position:relative; background:#fff;" aria-hidden="true"><div style="position:absolute; left:3px; right:3px; top:-1px; height:4px; background:#2d2a26;"></div></div>
+      <div class="px" style="font-size:24px; font-weight:700; color:{{timerColor}}; min-width:52px;">{{ timeText }}</div>
+    </div>
+    <sc-if value="{{ landscape }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex; align-items:baseline; gap:6px;">
+        <div style="font-size:12px; font-weight:900; letter-spacing:1px; color:#8a7470;">{{ queueLabel }}</div>
+        <div class="px" style="font-size:22px; font-weight:700;">{{ queueLeft }}</div>
+      </div>
+      <div style="display:flex; align-items:baseline; gap:6px;">
+        <div style="font-size:12px; font-weight:900; letter-spacing:1px; color:#8a7470;">SERVED</div>
+        <div class="px" style="font-size:22px; font-weight:700;">{{ servedText }}</div>
+      </div>
+    </sc-if>
+    <button type="button" onClick="{{ tapPause }}" aria-label="Pause" style="width:42px; height:42px; border-radius:50%; border:0; background:#2d6a5a; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; padding:0;">
+      <span style="width:5px; height:15px; background:#fff; border-radius:2px;"></span><span style="width:5px; height:15px; background:#fff; border-radius:2px;"></span>
+    </button>
+  </div>
+
+  <!-- round buttons (top-right) -->
+  <div style="position:absolute; right:16px; top:14px; display:flex; gap:12px; z-index:20;">
+    <button type="button" class="rbtn" onClick="{{ tapSound }}" aria-label="{{ soundAria }}">
+      <span class="px" style="font-size:26px; font-weight:700; color:{{soundColor}};">{{ soundIcon }}</span>
+    </button>
+    <button type="button" class="rbtn" onClick="{{ toggleMenu }}" aria-label="Drinks menu">
+      <span style="display:flex; flex-direction:column; gap:4px;"><span style="width:24px; height:4px; border-radius:2px; background:#2d2a26;"></span><span style="width:24px; height:4px; border-radius:2px; background:#2d2a26;"></span><span style="width:16px; height:4px; border-radius:2px; background:#2d2a26;"></span></span>
+    </button>
+    <button type="button" class="rbtn" onClick="{{ openControls }}" aria-label="Remap keys">
+      <span style="width:26px; height:26px; border-radius:50%; border:5px dotted #2d2a26; box-sizing:border-box;"></span>
+    </button>
+  </div>
+
+  <!-- 8-bit cup -->
+  <sc-if value="{{ showCup }}" hint-placeholder-val="{{ false }}">
+    <div class="card" style="{{ cupBoxStyle }}">
+      <canvas ref="{{ cupRef }}" width="40" height="48" aria-label="{{ cupAria }}" role="img" style="width:120px; height:144px; image-rendering:pixelated; image-rendering:crisp-edges; display:block;"></canvas>
+      <div style="font-size:12px; font-weight:900; color:#8a7470; letter-spacing:1px; text-align:center; margin-top:2px;">{{ cupLabel }}</div>
+    </div>
+  </sc-if>
+
+  <!-- camera controls -->
+  <div style="{{ camBarStyle }}">
+    <button type="button" class="rbtn" onClick="{{ camLeft }}" aria-label="Rotate view left" style="width:46px; height:46px;"><span class="px" style="font-size:24px; font-weight:700; color:#2d2a26;">⟲</span></button>
+    <button type="button" class="rbtn" onClick="{{ camRight }}" aria-label="Rotate view right" style="width:46px; height:46px;"><span class="px" style="font-size:24px; font-weight:700; color:#2d2a26;">⟳</span></button>
+    <button type="button" class="rbtn" onClick="{{ camIn }}" aria-label="Zoom in" style="width:46px; height:46px;"><span class="px" style="font-size:28px; font-weight:700; color:#2d2a26;">+</span></button>
+    <button type="button" class="rbtn" onClick="{{ camOut }}" aria-label="Zoom out" style="width:46px; height:46px;"><span class="px" style="font-size:28px; font-weight:700; color:#2d2a26;">−</span></button>
+    <button type="button" class="rbtn" onClick="{{ camReset }}" aria-label="Reset view" style="width:46px; height:46px;"><span style="width:18px; height:18px; border-radius:50%; border:4px solid #2d6a5a; box-sizing:border-box; display:block; position:relative;"><span style="position:absolute; left:3px; top:3px; width:4px; height:4px; border-radius:50%; background:#2d6a5a;"></span></span></button>
+  </div>
+
+  <!-- drinks menu card -->
+  <sc-if value="{{ showMenu }}" hint-placeholder-val="{{ true }}">
+    <div class="card" style="position:absolute; right:16px; top:84px; width:260px; padding:12px 16px 14px; box-sizing:border-box; z-index:19;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+        <div class="px" style="font-size:18px; font-weight:700; color:#2d6a5a;">Drinks 饮料</div>
+        <div style="font-size:10px; font-weight:900; letter-spacing:1px; color:#8a7470;">KEYS · PRICE</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1px;">
+        <sc-for list="{{ menuRows }}" as="m" hint-placeholder-count="8">
+          <div style="display:grid; grid-template-columns:1fr auto 40px; gap:8px; align-items:center; font-size:13px; line-height:18px; color:#2d2a26;">
+            <div style="font-weight:800; white-space:nowrap;">{{ m.name }}</div>
+            <div style="font-size:13px; font-weight:900; color:#2d6a5a; letter-spacing:.5px;">{{ m.keys }}</div>
+            <div class="px" style="text-align:right; font-size:14px; font-weight:700; color:#b0731a;">{{ m.price }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- KEY DOCK: landscape -->
+  <sc-if value="{{ landscape }}" hint-placeholder-val="{{ true }}">
+  <div class="card" style="position:absolute; left:16px; right:16px; bottom:14px; height:{{dockH}}px; display:flex; align-items:center; gap:{{dockGap}}px; padding:0 14px; box-sizing:border-box; z-index:20;">
+    <sc-for list="{{ keycaps }}" as="k" hint-placeholder-count="8">
+      <div onPointerDown="{{ k.tap }}" style="{{ k.style }}">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div style="{{ k.keyStyle }}">{{ k.key }}</div>
+          <div style="width:20px; height:20px; border-radius:6px; background:{{k.color}}; box-shadow:inset 0 0 0 2px rgba(0,0,0,.18);"></div>
+        </div>
+        <div style="margin-top:auto;">
+          <div style="font-size:{{k.nameSize}}px; font-weight:900; color:#2d2a26; line-height:1.1;">{{ k.name }}</div>
+          <div style="{{ k.subStyle }}">{{ k.sub }}</div>
+        </div>
+      </div>
+    </sc-for>
+    <div style="margin-left:auto; display:flex; flex-direction:column; gap:8px; width:{{serveW}}px; flex-shrink:0;">
+      <div onPointerDown="{{ tapServe }}" style="{{ spaceStyle }}">
+        <div style="font-size:20px; font-weight:900; letter-spacing:1px;">{{ serveLabel }}</div>
+        <div style="font-size:16px; font-weight:900;">{{ serveText }}</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:800; color:#8a7470;">
+        <div onPointerDown="{{ tapDump }}" style="cursor:pointer; padding:4px 8px; margin:-4px -8px; border-radius:8px;">{{ dumpLabel }} Throw away</div>
+        <div onPointerDown="{{ tapPause }}" style="cursor:pointer; padding:4px 8px; margin:-4px -8px; border-radius:8px;">Esc Pause</div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- KEY DOCK: portrait -->
+  <sc-if value="{{ portrait }}" hint-placeholder-val="{{ false }}">
+  <div class="card" style="position:absolute; left:14px; right:14px; top:{{pPanelTop}}px; bottom:14px; padding:16px; box-sizing:border-box; display:flex; flex-direction:column; gap:12px; z-index:20;">
+    <div style="flex:1; min-height:0; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); grid-template-rows:repeat(2, minmax(0, 1fr)); gap:10px;">
+      <sc-for list="{{ keycaps }}" as="k" hint-placeholder-count="8">
+        <div onPointerDown="{{ k.tap }}" style="{{ k.pStyle }}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div style="width:30px; height:30px; border-radius:9px; background:{{k.color}}; box-shadow:inset 0 0 0 3px rgba(0,0,0,.18);"></div>
+            <sc-if value="{{ k.hasCount }}" hint-placeholder-val="{{ false }}">
+              <div class="px" style="font-size:18px; font-weight:700; min-width:30px; height:30px; padding:0 8px; box-sizing:border-box; border-radius:15px; background:#d8392b; color:#fff; display:flex; align-items:center; justify-content:center;">{{ k.count }}</div>
+            </sc-if>
+          </div>
+          <div style="margin-top:auto;">
+            <div style="font-size:20px; font-weight:900; color:#2d2a26; line-height:1.1;">{{ k.name }}</div>
+            <div style="font-size:13px; font-weight:700; color:#8a7470; margin-top:2px;">{{ k.sub }}</div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex; gap:12px; height:112px; flex-shrink:0;">
+      <div onPointerDown="{{ tapDump }}" style="width:170px; cursor:pointer; background:#efe4df; border-radius:18px; box-shadow:inset 0 -6px 0 #d9c9c2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;">
+        <div class="px" style="font-size:24px; font-weight:700; color:#2d2a26;">Throw</div>
+        <div style="font-size:13px; font-weight:800; color:#8a7470;">start cup again</div>
+      </div>
+      <div onPointerDown="{{ tapServe }}" style="{{ pServeStyle }}">
+        <div class="px" style="font-size:40px; font-weight:700; line-height:1;">Serve</div>
+        <div style="font-size:15px; font-weight:900;">{{ cupText }}</div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- TITLE -->
+  <sc-if value="{{ isTitle }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute; inset:0; background:rgba(60,35,45,.28); display:flex; align-items:center; justify-content:center; z-index:50;">
+      <div class="card" style="width:760px; max-width:calc(100% - 32px); max-height:calc(100% - 24px); overflow-y:auto; padding:{{titlePad}}; box-sizing:border-box; display:flex; flex-direction:column; gap:{{titleGap}}px; border-radius:28px;">
+        <div>
+          <div class="px" style="font-size:{{titleSize}}px; font-weight:700; color:#d8392b; line-height:1;">Kopi Uncle</div>
+          <div style="font-size:17px; font-weight:800; color:#5a4a46; margin-top:8px; text-wrap:pretty;">Lunch crowd at Ah Huat's kopitiam stall. Read each order, add the right ingredients, serve before the queue loses patience.</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:12px; font-weight:900; letter-spacing:2px; color:#8a7470;">SHIFT</div>
+          <div style="display:grid; grid-template-columns:repeat({{diffCols}}, minmax(0, 1fr)); gap:10px;">
+            <sc-for list="{{ diffs }}" as="d" hint-placeholder-count="4">
+              <div onClick="{{ d.pick }}" style="{{ d.style }}">
+                <div class="px" style="font-size:20px; font-weight:700;">{{ d.label }}</div>
+                <div style="font-size:12px; font-weight:800; opacity:.85;">{{ d.desc }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <div style="font-size:12px; font-weight:900; letter-spacing:2px; color:#8a7470;">KEYS</div>
+          <div style="flex:1; min-width:200px; font-size:14px; font-weight:800; color:#5a4a46;">{{ keySummary }}</div>
+          <button type="button" class="cta" onClick="{{ openControls }}" style="background:#efe4df; padding:10px 16px; font-size:14px; font-weight:900; color:#2d2a26;">Remap keys</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <div style="font-size:12px; font-weight:900; letter-spacing:2px; color:#8a7470;">MUSIC</div>
+          <div style="flex:1; min-width:200px; font-size:14px; font-weight:800; color:#5a4a46;">{{ nowPlaying }}</div>
+          <button type="button" class="cta" onClick="{{ tapSound }}" aria-label="{{ soundAria }}" style="background:{{soundBtnBg}}; padding:10px 16px; font-size:14px; font-weight:900; color:{{soundBtnFg}};">{{ soundLabel }}</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <div style="font-size:12px; font-weight:900; letter-spacing:2px; color:#8a7470;">VIEW</div>
+          <div style="flex:1; min-width:200px; font-size:14px; font-weight:800; color:#5a4a46;">{{ camHelp }}</div>
+        </div>
+        <button type="button" class="cta px" onClick="{{ start }}" style="background:#2d6a5a; color:#fff; font-size:26px; font-weight:700; padding:16px; border-radius:18px; box-shadow:inset 0 -6px 0 #1f4d41; animation:pulse 1.6s ease-in-out infinite;">{{ startPrompt }}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- PAUSE -->
+  <sc-if value="{{ isPaused }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; background:rgba(60,35,45,.35); display:flex; align-items:center; justify-content:center; z-index:50;">
+      <div class="card" style="padding:30px 44px; text-align:center; display:flex; flex-direction:column; gap:14px; border-radius:28px;">
+        <div class="px" style="font-size:40px; font-weight:700; color:#2d2a26;">Uncle take five</div>
+        <div style="font-size:16px; font-weight:800; color:#5a4a46;">Esc to continue</div>
+        <button type="button" class="cta px" onClick="{{ tapPause }}" style="background:#2d6a5a; color:#fff; font-size:22px; font-weight:700; padding:12px; box-shadow:inset 0 -5px 0 #1f4d41;">Continue</button>
+        <button type="button" class="cta" onClick="{{ openControls }}" style="background:#efe4df; padding:10px 16px; font-size:14px; font-weight:900; color:#2d2a26;">Remap keys</button>
+        <button type="button" class="cta" onClick="{{ tapSound }}" aria-label="{{ soundAria }}" style="background:{{soundBtnBg}}; padding:10px 16px; font-size:14px; font-weight:900; color:{{soundBtnFg}};">{{ soundLabel }}</button>
+        <button type="button" class="cta" onClick="{{ quit }}" style="background:transparent; font-size:14px; font-weight:900; color:#b8281c; text-decoration:underline;">Close stall</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- CONTROLS -->
+  <sc-if value="{{ showControls }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; background:rgba(60,35,45,.45); display:flex; align-items:center; justify-content:center; z-index:60;">
+      <div class="card" style="width:720px; max-width:calc(100% - 32px); max-height:calc(100% - 24px); overflow-y:auto; padding:26px 32px; box-sizing:border-box; display:flex; flex-direction:column; gap:16px; border-radius:28px;">
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+          <div class="px" style="font-size:36px; font-weight:700; color:#2d6a5a;">Remap keys</div>
+          <div style="font-size:14px; font-weight:800; color:{{rebindHintColor}};">{{ rebindHint }}</div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+          <sc-for list="{{ bindings }}" as="b" hint-placeholder-count="10">
+            <div onClick="{{ b.rebind }}" style="{{ b.style }}">
+              <div style="width:16px; height:16px; border-radius:5px; background:{{b.color}}; box-shadow:inset 0 0 0 2px rgba(0,0,0,.2); flex-shrink:0;"></div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:15px; font-weight:900; color:#2d2a26;">{{ b.name }}</div>
+                <div style="font-size:12px; font-weight:700; color:#8a7470;">{{ b.sub }}</div>
+              </div>
+              <div style="{{ b.capStyle }}">{{ b.key }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="cta" onClick="{{ resetKeys }}" style="background:#efe4df; color:#2d2a26; font-size:14px; font-weight:900; padding:12px 16px;">Reset to default</button>
+          <div style="flex:1; min-width:180px; font-size:12px; font-weight:700; color:#8a7470; text-wrap:pretty;">Keys already in use swap places. Esc is reserved for pause.</div>
+          <button type="button" class="cta px" onClick="{{ closeControls }}" style="background:#2d6a5a; color:#fff; font-size:20px; font-weight:700; padding:10px 26px; box-shadow:inset 0 -5px 0 #1f4d41;">Done</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- OVER -->
+  <sc-if value="{{ isOver }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; background:rgba(60,35,45,.38); display:flex; align-items:center; justify-content:center; z-index:50;">
+      <div class="card" style="width:620px; max-width:calc(100% - 32px); max-height:calc(100% - 24px); overflow-y:auto; padding:30px 36px; box-sizing:border-box; display:flex; flex-direction:column; gap:18px; border-radius:28px;">
+        <div>
+          <div style="font-size:12px; font-weight:900; letter-spacing:2px; color:#8a7470;">{{ overReason }}</div>
+          <div class="px" style="font-size:46px; font-weight:700; color:#d8392b; line-height:1.05; margin-top:6px;">{{ overTitle }}</div>
+          <div style="font-size:18px; font-weight:800; color:#5a4a46; margin-top:8px;">Uncle: "{{ overQuote }}"</div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;">
+          <sc-for list="{{ overStats }}" as="s" hint-placeholder-count="4">
+            <div style="background:#f6efe9; border-radius:16px; padding:12px 14px;">
+              <div style="font-size:11px; font-weight:900; letter-spacing:1.5px; color:#8a7470;">{{ s.label }}</div>
+              <div class="px" style="font-size:28px; font-weight:700; color:#2d2a26; margin-top:2px;">{{ s.value }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="cta px" onClick="{{ start }}" style="flex:1; background:#2d6a5a; color:#fff; font-size:22px; font-weight:700; padding:14px; box-shadow:inset 0 -6px 0 #1f4d41;">{{ nextPrompt }}</button>
+          <button type="button" class="cta px" onClick="{{ quit }}" style="background:#efe4df; color:#2d2a26; font-size:20px; font-weight:700; padding:14px 22px; box-shadow:inset 0 -6px 0 #d9c9c2;">Menu</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;difficulty&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;easy&quot;,&quot;lunch&quot;,&quot;peak&quot;],&quot;default&quot;:&quot;lunch&quot;,&quot;tsType&quot;:&quot;'easy'|'lunch'|'peak'&quot;},&quot;showHints&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;tiltShift&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;lightCycle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;cycle&quot;,&quot;day&quot;,&quot;golden&quot;],&quot;default&quot;:&quot;cycle&quot;,&quot;tsType&quot;:&quot;'cycle'|'day'|'golden'&quot;},&quot;cycleSeconds&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;min&quot;:20,&quot;max&quot;:600,&quot;step&quot;:10,&quot;unit&quot;:&quot;s&quot;,&quot;default&quot;:90,&quot;tsType&quot;:&quot;number&quot;}}">
+class Component extends DCLogic {
+  static ING = [
+    { id: 'kopi', name: 'Kopi', sub: 'coffee', color: '#3a2214', key: 'q' },
+    { id: 'teh', name: 'Teh', sub: 'tea', color: '#9a4e22', key: 'w' },
+    { id: 'susu', name: 'Condensed Milk', sub: 'sweet & thick', color: '#f0dfae', key: 'e' },
+    { id: 'c', name: 'Evaporated Milk', sub: 'unsweetened', color: '#f7f2e6', key: 'r' },
+    { id: 'gula', name: 'Sugar', sub: 'one spoon', color: '#ffffff', key: 'a' },
+    { id: 'air', name: 'Hot Water', sub: 'from the urn', color: '#cfe3ea', key: 's' },
+    { id: 'ais', name: 'Ice', sub: 'one scoop', color: '#dff2fa', key: 'd' },
+    { id: 'milo', name: 'Milo', sub: 'chocolate malt', color: '#5b3a24', key: 'f' },
+  ];
+  static DRINKS = [
+    { name: 'Kopi', r: ['kopi', 'susu'], p: 140 },
+    { name: 'Kopi O', r: ['kopi', 'gula'], p: 120 },
+    { name: 'Kopi C', r: ['kopi', 'c', 'gula'], p: 150 },
+    { name: 'Kopi O Kosong', r: ['kopi'], p: 110 },
+    { name: 'Teh', r: ['teh', 'susu'], p: 140 },
+    { name: 'Teh O', r: ['teh', 'gula'], p: 120 },
+    { name: 'Teh C', r: ['teh', 'c', 'gula'], p: 150 },
+    { name: 'Milo', r: ['milo', 'susu', 'air'], p: 180 },
+    { name: 'Kopi Peng', r: ['kopi', 'susu', 'ais'], p: 180 },
+    { name: 'Teh Peng', r: ['teh', 'susu', 'ais'], p: 180 },
+    { name: 'Teh C Kosong', r: ['teh', 'c'], p: 140 },
+    { name: 'Milo Peng', r: ['milo', 'susu', 'ais'], p: 200 },
+    { name: 'Kopi Gao', r: ['kopi', 'kopi', 'susu'], p: 160 },
+    { name: 'Kopi Po', r: ['kopi', 'susu', 'air'], p: 140 },
+    { name: 'Cham', r: ['kopi', 'teh', 'susu'], p: 160 },
+  ];
+  static DIFF = {
+    easy: { label: 'Kopi Break', desc: '120s · 10 orders · 8 drinks', time: 120, orders: 10, patience: 26, menu: 8 },
+    lunch: { label: 'Lunch Rush', desc: '120s · 18 orders · 12 drinks', time: 120, orders: 18, patience: 18, menu: 12 },
+    peak: { label: 'Peak Hour', desc: '100s · 25 orders · 15 drinks', time: 100, orders: 25, patience: 13, menu: 15 },
+    endless: { label: 'Unlimited', desc: 'Earn time per drink · keeps ramping', time: 40, orders: 8, patience: 22, menu: 6, endless: true },
+  };
+  static LEVELS = ['Morning Kopi', 'Office Break', 'Lunch Crowd', 'Lunch Rush', 'Peak Hour', 'Hawker Hell', 'Uncle Overload'];
+  static CUSTS = [
+    { name: 'Auntie Lim', type: 'auntie', skin: '#efc39a', shirt: '#e46b8f', pants: '#3a3550', shoe: '#8a2a3a', hc: '#2e2420' },
+    { name: 'Ah Pek Koh', type: 'pek', skin: '#dba578', shirt: '#f6f1dc', pants: '#5b6b7a', shoe: '#2f6fd0', hc: '#bdb8b0' },
+    { name: 'Mr Tan from office', type: 'office', skin: '#f2cda6', shirt: '#cfe0f2', pants: '#2b2f3a', shoe: '#1d1a18', hc: '#17130f' },
+    { name: 'Sec 3 boy', type: 'student', skin: '#e9b98c', shirt: '#fbfbf6', pants: '#2c4170', shoe: '#f4f4f4', hc: '#120f0d' },
+    { name: 'Ah Ma', type: 'ahma', skin: '#e6b68c', shirt: '#9cc9a7', pants: '#3a3a3a', shoe: '#1d1a18', hc: '#e4e0d8' },
+    { name: 'Ah Beng', type: 'beng', skin: '#d6a070', shirt: '#26262a', pants: '#56708f', shoe: '#f4f4f4', hc: '#e8742a' },
+    { name: 'Site worker Bala', type: 'worker', skin: '#8f5a37', shirt: '#e2731f', pants: '#3c3a36', shoe: '#5a3a22', hc: '#1a1410' },
+    { name: 'Nurse Siti', type: 'nurse', skin: '#c98b62', shirt: '#f4f8fa', pants: '#7fb6cc', shoe: '#f4f4f4', hc: '#7fb6cc' },
+    { name: 'Delivery rider', type: 'rider', skin: '#b97a4f', shirt: '#2f9e5b', pants: '#222222', shoe: '#1d1a18', hc: '#2f9e5b' },
+    { name: 'Uncle Raju', type: 'raju', skin: '#7a4a2e', shirt: '#8e2b3a', pants: '#6b5a45', shoe: '#3a2a1e', hc: '#f2f0ea' },
+  ];
+  static ORDER_LINES = ['Uncle, {d} one!', 'Boss, {d} ah.', 'Uncle ah, one {d}.', '{d}, thank you uncle.', 'Eh uncle, {d} please.', 'One {d}. Fast fast ah.'];
+  static HAPPY = ['Shiok!', 'Thank you uncle!', 'Steady lah uncle.', 'Nice nice.', 'Wah, power.'];
+  static ANGRY = ['Wah lao! I say {d} leh!', 'Uncle, wrong already lah!', 'Aiyo, this one not {d}!', 'Siao ah? I order {d}!'];
+  static TIMEOUT = ['So slow one!', 'Forget it, I go 7-Eleven.', 'Wait until old already!'];
+  static U_OK = ['Next!', 'Ok. {p}.', '{p}. Next!', 'Steady lah!'];
+  static U_BAD = ['AIYOH!', 'FASTER LA!', "Don't shout lah!", 'Ai ya ya...'];
+  static U_TIMEOUT = ['FASTER LA!', 'Go lah go lah.'];
+  // pose: [leftShoulder, leftElbow, rightShoulder, rightElbow, propArm, prop]
+  static POSES = {
+    idle: [14, -38, 14, -38, null, null],
+    kopi: [24, -78, 168, 12, 'r', 'sock'],
+    teh: [168, 12, 24, -78, 'l', 'pitcher'],
+    susu: [14, -38, 42, -112, 'r', 'tin'],
+    c: [16, -40, 72, -58, 'r', 'can'],
+    gula: [44, -112, 14, -38, 'l', 'spoon'],
+    air: [14, -38, 98, -18, 'r', 'kettle'],
+    ais: [74, 28, 14, -38, 'l', 'scoop'],
+    milo: [28, -60, 36, -122, 'r', 'spoon'],
+  };
+  static ACTIONS = [
+    { id: 'serve', name: 'Serve drink', sub: 'hand it over', key: ' ', color: '#ffd23f' },
+    { id: 'dump', name: 'Throw away', sub: 'start the cup again', key: 'Backspace', color: '#c8202a' },
+  ];
+  state = {
+    phase: 'title', diff: this.props.difficulty || 'lunch', keys: null, rebinding: null, showControls: false,
+    orders: [], front: 0, cur: [], timeLeft: 0, timeMax: 1, patience: 1, patienceMax: 1,
+    money: 0, stats: { correct: 0, wrong: 0, timeout: 0, tips: 0 }, resolving: false,
+    cMood: null, cLine: null, uMood: 'grumpy', uLine: null, pose: 'idle', pressed: null, spaceDown: false,
+    cupPhase: 'make', float: null, scale: 1, overReason: '', muted: false,
+  };
+
+  // ---------- audio wiring ----------
+  syncAudio() {
+    const ch = this.chip; if (!ch || !ch.ready) return;
+    const s = this.state, ph = s.phase;
+    if (ph !== this.audioPhase) {
+      this.audioPhase = ph;
+      if (ph === 'title') ch.play('title');
+      else if (ph === 'playing') ch.play('game');
+      else if (ph === 'paused') ch.hold(true);
+      else if (ph === 'over') ch.stop();
+    }
+    if (ph === 'playing') {
+      const base = s.endless ? 1 + Math.min(0.3, ((s.level || 1) - 1) * 0.05) : 1;
+      const low = s.endless ? s.timeLeft < 10 : s.timeLeft / (s.timeMax || 1) < 0.2;
+      ch.setRate(base * (low ? 1.2 : 1));
+      const sec = Math.ceil(s.timeLeft);
+      if (sec <= 10 && sec > 0 && sec !== this.lastTickSec) ch.sfx('tick');
+      this.lastTickSec = sec;
+    }
+  }
+  sfx(kind, arg) { if (this.chip) this.chip.sfx(kind, arg); }
+  toggleSound(e) {
+    if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+    const muted = !this.state.muted;
+    try { localStorage.setItem('kopiUncle.mute', muted ? '1' : '0'); } catch (err) {}
+    this.setState({ muted });
+    if (this.chip) { this.chip.init(); this.chip.setMuted(muted); this.audioPhase = null; if (!muted) this.chip.sfx('blip'); }
+  }
+
+  componentDidMount() {
+    let keys = null;
+    try { keys = JSON.parse(localStorage.getItem('kopiUncle.keys')); } catch (e) {}
+    keys = { ...this.defaultKeys(), ...(keys && typeof keys === 'object' ? keys : {}) };
+    let muted = false;
+    try { muted = localStorage.getItem('kopiUncle.mute') === '1'; } catch (e) {}
+    this.setState({ keys, muted });
+    this.chip = Component.chip();
+    this.chip.setMuted(muted);
+    this.onUnlock = () => { if (this.chip && this.chip.init()) { this.chip.setMuted(this.state.muted); this.syncAudio(); } };
+    window.addEventListener('pointerdown', this.onUnlock, true);
+    window.addEventListener('keydown', this.onUnlock, true);
+    setTimeout(() => this.preloadSprites(), 60);
+    this.onKey = e => this.handleKey(e);
+    this.onKeyUp = e => { if (this.norm(e.key) === this.keyOf('serve')) this.setState({ spaceDown: false }); };
+    this.onResize = () => {
+      const iw = window.innerWidth, ih = window.innerHeight, portrait = ih > iw * 1.05;
+      const compact = !portrait && Math.min(iw / 1280, ih / 720) < 0.62;
+      const H = portrait ? Math.round(Math.min(1600, Math.max(1260, 720 * ih / iw))) : compact ? 540 : 720;
+      const W = portrait ? 720 : Math.round(Math.max(compact ? 960 : 1280, Math.min(H * 2.4, H * iw / ih)));
+      const touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
+      this.setState({ portrait, compact, stageW: W, stageH: H, scale: Math.min(iw / W, ih / H), touch });
+    };
+    window.addEventListener('orientationchange', this.onResize);
+    window.addEventListener('keydown', this.onKey);
+    window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('resize', this.onResize);
+    this.onResize();
+    this.last = Date.now();
+    this.tick = setInterval(() => this.step(), 100);
+    this.cupDead = false; this.cupRaf = requestAnimationFrame(this.cupLoop);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('keydown', this.onKey);
+    window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('orientationchange', this.onResize);
+    clearInterval(this.tick);
+    this.cupDead = true; cancelAnimationFrame(this.cupRaf);
+    window.removeEventListener('pointerdown', this.onUnlock, true);
+    window.removeEventListener('keydown', this.onUnlock, true);
+    if (this.chip) this.chip.dispose();
+    this.dispose3D();
+    [this.poseT, this.resT, this.uLineT, this.pressT].forEach(clearTimeout);
+  }
+  pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  fmt(c) { return '$' + (c / 100).toFixed(2); }
+
+  // ---------- 8-bit chiptune: traditional folk melodies (public domain), arranged NES-style ----------
+  // durations in 16th notes. Rasa Sayang (Maluku / Malay Archipelago folk song), Chan Mali Chan (Malay folk song).
+  static TUNES = {
+    rasaChorus: 'E4:2 F4:2 G4:4 G4:2 C5:6 | B4:2 A4:2 G4:4 G4:2 E4:2 F4:4 | G4:16 | C5:4 B4:2 A4:2 A4:4 G4:2 F4:2 | E4:4 F4:12 | E4:4 C4:2 D4:2 D4:4 C4:2 B3:2 | C4:16 | R:16',
+    rasaVerse: 'C4:2 C4:2 E4:2 G4:2 G4:4 G4:2 G4:2 | A4:4 G4:8 R:4 | G4:2 G4:2 F4:2 E4:2 C4:4 E4:2 C4:2 | D4:4 E4:8 R:4 | C4:2 C4:2 C4:2 F4:2 F4:4 F4:2 G4:2 | F4:4 E4:8 R:4 | C4:2 B3:2 C4:2 D4:2 D4:4 D4:2 C4:2 | B3:4 C4:8 R:4',
+    chanMali: 'R:12 G3:2 A3:2 | C4:2 D4:2 E4:4 D4:2 C4:2 A3:4 | C4:2 D4:2 E4:2 G4:2 E4:2 D4:2 C4:4 | R:12 G3:2 A3:2 | C4:2 D4:2 E4:4 D4:2 C4:2 A3:4 | C4:2 D4:2 E4:2 G4:2 G4:2 E4:2 D4:4 | C4:12 R:4',
+  };
+  static CHORDS = { rasaChorus: 'C G G F C G C G', rasaVerse: 'C C C G F C G C', chanMali: 'G F C G F G C' };
+  static chip() {
+    const NAMES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const midi = s => { const m = /^([A-G])(#|b)?(-?\d)$/.exec(s); return m ? 12 * (+m[3] + 1) + NAMES[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : 0; };
+    const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+    const parse = (str, tr) => { let t = 0; const out = []; str.split(/\s+/).forEach(tok => { if (!tok || tok === '|') return; const [n, d] = tok.split(':'); const dur = +d; if (n !== 'R') out.push({ t, n: midi(n) + tr, d: dur }); t += dur; }); return { notes: out, len: Math.ceil(t / 16) * 16 }; };
+    const CH = [[0, [0, 4, 7]], [5, [5, 9, 0]], [7, [7, 11, 2]], [9, [9, 0, 4]], [2, [2, 5, 9]]];
+    // build a song: sections [{tune, tr, echo, arp}], with auto bass/arp/drums
+    const build = (sections, style) => {
+      const ev = []; let base = 0;
+      sections.forEach(sec => {
+        const { notes, len } = parse(Component.TUNES[sec.tune], sec.tr || 0);
+        notes.forEach(n => { ev.push({ t: base + n.t, ch: 'lead', n: n.n, d: n.d }); if (sec.echo) ev.push({ t: base + n.t + 2, ch: 'echo', n: n.n, d: Math.max(1, n.d - 1) }); });
+        let prev = 0;
+        for (let bar = 0; bar < len / 16; bar++) {
+          const w = [0, 0, 0, 0, 0];
+          notes.forEach(n => { const s0 = Math.max(n.t, bar * 16), s1 = Math.min(n.t + n.d, bar * 16 + 16); if (s1 <= s0) return; const pc = ((n.n - (sec.tr || 0)) % 12 + 12) % 12; CH.forEach(([r, tones], i) => { if (tones.includes(pc)) w[i] += (s1 - s0) * (pc === r ? 1.25 : 1) * (i === 0 ? 1.08 : i < 3 ? 1.03 : 0.9); }); });
+          let ci = w.indexOf(Math.max(...w)); if (Math.max(...w) === 0) ci = prev === 0 ? 2 : 0;
+          const fixed = (Component.CHORDS[sec.tune] || '').split(' ')[bar];
+          if (fixed) ci = ['C', 'F', 'G', 'Am', 'Dm'].indexOf(fixed);
+          prev = ci;
+          const [root, tones] = CH[ci], t0 = base + bar * 16, bRoot = 36 + root + 12, fifth = bRoot + 7 > 59 ? bRoot - 5 : bRoot + 7;
+          (style.bass || []).forEach(([s, d, which]) => ev.push({ t: t0 + s, ch: 'bass', n: which === 5 ? fifth : which === 8 ? bRoot + 12 : bRoot, d }));
+          if (sec.arp) for (let s = 0; s < 16; s++) { const tone = tones[[0, 1, 2, 1][s % 4]] + (s % 8 >= 4 ? 72 : 60); ev.push({ t: t0 + s, ch: 'arp', n: tone, d: 1 }); }
+          Object.entries(style.drums || {}).forEach(([k, steps]) => steps.forEach(s => ev.push({ t: t0 + s, ch: k, d: 1 })));
+        }
+        base += len;
+      });
+      const steps = Array.from({ length: base }, () => []);
+      ev.forEach(e => { if (e.t < base) steps[e.t].push(e); });
+      return { steps, len: base, bpm: style.bpm, loop: style.loop !== false };
+    };
+    const JOGET = { bpm: 128, bass: [[0, 2, 1], [3, 1, 1], [4, 2, 5], [8, 2, 1], [11, 1, 1], [12, 2, 5], [14, 2, 8]], drums: { kick: [0, 8, 11], tak: [4, 12], pak: [6, 14, 15], hat: [2, 10] } };
+    const GENTLE = { bpm: 96, bass: [[0, 4, 1], [6, 2, 5], [8, 4, 1], [12, 4, 5]], drums: { kick: [0, 8], pak: [4, 12], hat: [6, 14] } };
+    const SONGS = {
+      title: build([{ tune: 'rasaChorus', tr: 12 }, { tune: 'rasaVerse', tr: 12 }, { tune: 'rasaChorus', tr: 12, echo: true }], GENTLE),
+      game: build([{ tune: 'chanMali', tr: 12 }, { tune: 'chanMali', tr: 24, echo: true, arp: true }, { tune: 'rasaChorus', tr: 12, arp: true }, { tune: 'chanMali', tr: 12, echo: true }], JOGET),
+    };
+    let ctx = null, master, musicG, sfxG, noiseBuf, waves = {}, timer = null;
+    let song = null, songName = null, pos = 0, nextT = 0, rate = 1, held = false, muted = false;
+    const init = () => {
+      if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      try { ctx = new AC(); } catch (e) { return false; }
+      master = ctx.createGain(); master.gain.value = muted ? 0 : 0.55; master.connect(ctx.destination);
+      musicG = ctx.createGain(); musicG.gain.value = 0.6; musicG.connect(master);
+      sfxG = ctx.createGain(); sfxG.gain.value = 0.9; sfxG.connect(master);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      [0.125, 0.25, 0.5].forEach(duty => { const N = 40, re = new Float32Array(N), im = new Float32Array(N); for (let k = 1; k < N; k++) re[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty); waves[duty] = ctx.createPeriodicWave(re, im); });
+      timer = setInterval(tick, 25);
+      if (ctx.state === 'suspended') ctx.resume();
+      return true;
+    };
+    const tone = (dest, wave, freq, t, dur, vol, slideTo, vib) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      if (typeof wave === 'number') o.setPeriodicWave(waves[wave]); else o.type = wave;
+      o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004);
+      g.gain.setValueAtTime(vol, t + dur * 0.35); g.gain.linearRampToValueAtTime(vol * 0.7, t + dur * 0.9); g.gain.linearRampToValueAtTime(0, t + dur);
+      if (vib && dur > 0.3) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(freq * 0.012, t + 0.25); l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + 0.05); }
+      o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+    };
+    const noise = (dest, t, dur, vol, type, freq) => {
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noiseBuf; f.type = type; f.frequency.value = freq;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+    };
+    const play16 = e => {
+      const sx = 60 / (song.bpm * rate) / 4, t = nextT, d = e.d * sx;
+      if (e.ch === 'lead') tone(musicG, 0.25, hz(e.n), t, d - Math.min(0.03, d * 0.15), 0.13, 0, true);
+      else if (e.ch === 'echo') tone(musicG, 0.125, hz(e.n), t, d * 0.9, 0.045);
+      else if (e.ch === 'arp') tone(musicG, 0.125, hz(e.n), t, sx * 0.8, 0.028);
+      else if (e.ch === 'bass') tone(musicG, 'triangle', hz(e.n), t, d * 0.92, 0.32);
+      else if (e.ch === 'kick') tone(musicG, 'triangle', 160, t, 0.11, 0.5, 42);
+      else if (e.ch === 'tak') { noise(musicG, t, 0.09, 0.22, 'highpass', 1800); tone(musicG, 0.5, 220, t, 0.04, 0.06, 140); }
+      else if (e.ch === 'pak') noise(musicG, t, 0.05, 0.11, 'bandpass', 2600);
+      else if (e.ch === 'hat') noise(musicG, t, 0.03, 0.06, 'highpass', 8000);
+    };
+    function tick() {
+      if (!ctx || !song || held) return;
+      const sx = () => 60 / (song.bpm * rate) / 4;
+      if (nextT < ctx.currentTime - 0.25) nextT = ctx.currentTime + 0.03;
+      while (nextT < ctx.currentTime + 0.12) {
+        song.steps[pos].forEach(play16);
+        nextT += sx(); pos++;
+        if (pos >= song.len) { if (song.loop) pos = 0; else { song = null; songName = null; return; } }
+      }
+    }
+    const seq = (notes, wave, vol, gap) => { if (!ctx) return; let t = ctx.currentTime + 0.01; notes.forEach(([n, d]) => { if (n) tone(sfxG, wave, hz(midi(n)), t, d * (gap || 0.9), vol); t += d; }); };
+    const api = {
+      init, get ready() { return !!ctx; },
+      play(name) { if (!init()) return; held = false; if (songName === name && song) return; song = SONGS[name] || null; songName = song ? name : null; pos = 0; nextT = ctx.currentTime + 0.06; },
+      stop() { song = null; songName = null; },
+      hold(h) { if (held && !h && ctx) nextT = ctx.currentTime + 0.05; held = !!h; },
+      setRate(r) { rate = r; },
+      setMuted(m) { muted = !!m; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.55, ctx.currentTime, 0.02); },
+      sfx(kind, arg) {
+        if (!ctx || muted) return; const t = ctx.currentTime + 0.005;
+        if (kind === 'ing') { const P = ['C6', 'D6', 'E6', 'G6', 'A6', 'C7', 'D7', 'E7']; tone(sfxG, 0.125, hz(midi(P[arg % 8])), t, 0.07, 0.1, hz(midi(P[arg % 8])) * 1.06); }
+        else if (kind === 'coin') { tone(sfxG, 0.5, hz(83), t, 0.07, 0.11); tone(sfxG, 0.5, hz(88), t + 0.07, 0.3, 0.11); }
+        else if (kind === 'tip') { tone(sfxG, 0.25, hz(95), t + 0.18, 0.06, 0.08); tone(sfxG, 0.25, hz(100), t + 0.24, 0.16, 0.08); }
+        else if (kind === 'wrong') { tone(sfxG, 0.25, 240, t, 0.16, 0.13, 120); tone(sfxG, 0.25, 180, t + 0.17, 0.26, 0.13, 80); }
+        else if (kind === 'timeout') seq([['G4', 0.16], ['F#4', 0.16], ['F4', 0.16], ['E4', 0.5]], 'triangle', 0.35);
+        else if (kind === 'dump') { noise(sfxG, t, 0.25, 0.25, 'lowpass', 1200); tone(sfxG, 0.5, 300, t, 0.2, 0.05, 90); }
+        else if (kind === 'full') tone(sfxG, 0.5, 110, t, 0.18, 0.1, 100);
+        else if (kind === 'level') seq([['C5', 0.07], ['E5', 0.07], ['G5', 0.07], ['C6', 0.07], ['E6', 0.07], ['G6', 0.35]], 0.25, 0.1);
+        else if (kind === 'win') seq([['G4', 0.12], ['C5', 0.12], ['E5', 0.12], ['G5', 0.24], ['E5', 0.12], ['G5', 0.6]], 0.25, 0.12);
+        else if (kind === 'lose') seq([['C5', 0.22], ['B4', 0.22], ['A#4', 0.22], ['A4', 0.8]], 0.5, 0.1);
+        else if (kind === 'tick') tone(sfxG, 0.5, 1760, t, 0.03, 0.05);
+        else if (kind === 'blip') tone(sfxG, 0.25, 990, t, 0.05, 0.08, 1320);
+      },
+      dispose() { clearInterval(timer); timer = null; song = null; if (ctx) { try { ctx.close(); } catch (e) {} } ctx = null; },
+    };
+    return api;
+  }
+
+  // ---------- voxel kopitiam (Three.js r149) ----------
+  custMood(slot) {
+    const s = this.state;
+    if (slot === 0) { if (s.cMood) return s.cMood; if (s.patience / s.patienceMax < 0.4) return 'impatient'; return 'neutral'; }
+    if (slot > 0 && s.timeLeft / s.timeMax < 0.25) return 'impatient';
+    return 'neutral';
+  }
+  preloadSprites() {}
+
+  hostRef = el => {
+    if (el === this.host) return;
+    this.host = el;
+    if (el) this.mount3D(); else this.dispose3D();
+  };
+  mount3D() {
+    if (this.w3 || !this.host) return;
+    const go = () => { if (this.w3 || !this.host) return; try { this.build3D(); } catch (e) { this.msg3d = '3D could not start on this device'; try { console.error(e); } catch (x) {} this.forceUpdate(); } };
+    if (window.THREE) return go();
+    this.msg3d = 'Opening the kopitiam…';
+    let tag = document.getElementById('kopi-three-r149');
+    if (!tag) { tag = document.createElement('script'); tag.id = 'kopi-three-r149'; tag.src = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js'; tag.async = true; document.head.appendChild(tag); }
+    tag.addEventListener('load', () => { this.msg3d = ''; go(); this.forceUpdate(); });
+    tag.addEventListener('error', () => { this.msg3d = 'Could not load the 3D engine'; this.forceUpdate(); });
+  }
+  dispose3D() {
+    const W = this.w3; if (!W) return;
+    W.dead = true; cancelAnimationFrame(W.raf);
+    try {
+      W.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); });
+      if (W.post) { W.post.a.dispose(); W.post.b.dispose(); }
+      W.r.dispose();
+    } catch (e) {}
+    if (W.r.domElement.parentNode) W.r.domElement.parentNode.removeChild(W.r.domElement);
+    this.w3 = null;
+  }
+
+  // character looks: hair style, outfit, face features, carried item
+
+  // kopitiam table talk: [speaker, line]; speaker 0/1/2 = diners at the same table
+  static CHATS = [
+    [[0, 'Wah, COE now how much ah?'], [1, 'Enough to buy one HDB toilet liao.'], [0, 'Then I take MRT lor.'], [1, 'MRT also breakdown this morning.'], [0, 'Then I walk. Free exercise, shiok.']],
+    [[0, 'This kaya toast very nice leh.'], [1, 'Last time 30 cents only you know.'], [0, 'Last time you also got hair.'], [1, 'Wah lao, personal attack!']],
+    [[0, 'You chope seat already?'], [1, 'Two tissue packets, two tables.'], [0, 'So kiasu one.'], [1, 'Not kiasu. Planning ahead.']],
+    [[0, 'Saturday buy 4D or not?'], [1, 'Bought already. My car plate number.'], [0, 'You got car meh? You take bus what.'], [1, 'Bus number also can lah.']],
+    [[0, 'Today so hot ah.'], [1, 'Singapore only got two weather.'], [0, 'Hot and very hot.'], [1, 'Then rain. Then hot again.']],
+    [[0, 'My son say want to apply BTO.'], [1, 'Ballot how many times already?'], [0, 'Five times liao.'], [1, 'Wah, still better odds than my 4D.']],
+    [[0, 'Ah Huat kopi gao today sia.'], [1, 'So gao I can see the future.'], [0, 'Then tell me the 4D number lah.'], [1, 'Future say: buy one more kopi.']],
+    [[0, 'You see my WhatsApp?'], [1, 'The good morning flower one?'], [0, 'Ya lor, I send every day.'], [1, 'I know. 6am. Every. Day.']],
+    [[0, 'Doctor say I must cut sugar.'], [1, 'So now you order what?'], [0, 'Kopi... siew dai.'], [1, 'Wah, so disciplined.']],
+    [[0, 'Market crash again ah?'], [1, 'My portfolio now same as my hair.'], [0, 'Thin thin?'], [1, 'Gone already.']],
+    [[0, 'Why you never reply group chat?'], [1, '400 messages, I read until pengsan.'], [0, 'Only ask you come makan only!'], [1, 'Then say earlier lah!']],
+    [[0, 'Durian season coming soon.'], [1, 'Mao Shan Wang how much this year?'], [0, "Don't ask me. Ask your wallet."]],
+    [[0, 'You still need to do IPPT?'], [1, 'Every year same pain.'], [0, 'Get gold or not?'], [1, 'Gold... in my dreams.']],
+    [[0, 'This table shake shake one.'], [1, 'Put tissue packet under the leg.'], [0, 'That one is my chope tissue!'], [1, 'Now you chope the table leg also.']],
+    [[0, 'Got Grab Food, why still come here?'], [1, 'Here got free aircon.'], [0, 'That fan blowing hot air leh.'], [1, 'Free sauna also can.']],
+    [[0, "Ah Huat's kopi still the best."], [1, 'But he slow like tortoise.'], [0, 'Good kopi cannot rush one.']],
+    [[0, 'Shopee sale tonight 12 o\'clock.'], [1, 'You want to buy what?'], [0, 'Dunno yet. But must buy.']],
+    [[0, 'Rain liao! Rain liao!'], [1, 'My clothes still outside!'], [0, 'Run lah, I jaga your kopi.'], [1, "Don't drink it ah!"]],
+    [[0, 'ERP beep me three times today.'], [1, 'Your car crying or your bank?'], [0, 'Both lor.']],
+    [[0, 'My grandson teach me TikTok.'], [1, 'Then you dance already?'], [0, 'Dance until my back pain.'], [1, 'How many likes?'], [0, 'Three. All from my wife.']],
+    [[0, 'Pass me the chilli.'], [1, 'This one very spicy leh.'], [0, 'Spicy then good. Sweat out the stress.']],
+    [[0, 'Last night football you watch?'], [1, 'Watch until 3am.'], [0, 'Who win?'], [1, 'Not me. I lose sleep.']],
+    [[0, 'Aiyo, I forget my wallet.'], [1, 'Again ah?'], [0, 'Next time I belanja you.'], [1, 'You say that since 1998.']],
+    [[0, 'You lose weight ah?'], [1, 'Ya! Two kilo.'], [0, 'How you do it?'], [1, 'Kaya toast... one slice only.']],
+    [[0, 'Who paying today?'], [1, 'Last time I paid.'], [2, 'Last last time I paid.'], [0, 'Okay okay. We split... the tissue.']],
+    [[0, 'Eh, you all heard or not?'], [1, 'Heard what?'], [2, "Don't so kaypoh lah."], [0, 'Chicken rice up 20 cents!'], [2, 'Okay, this one worth kaypoh.']],
+    [[0, 'This year CNY go where?'], [1, 'Same as every year.'], [2, 'Visit, eat, sit, eat, sleep.'], [0, 'Then eat again.']],
+    [[0, 'Got MRT disruption again.'], [1, 'Which line this time?'], [2, 'Which line not yet?']],
+  ];
+  static SOLO = [
+    'Hello? Ya ya, I at kopitiam already.', 'Hmm... 4D number... 8, 3, 1...', 'Aiyo, phone battery 3% only.', 'Wah, this kopi damn shiok.',
+    'Where my spectacles? ...Oh, on my head.', 'Five more minutes then go back office.', 'Huat ah!', 'Kaya toast, you are my true love.',
+    'Sian. Monday again.', 'Must save money... after this kaya toast.', 'Ha! Win this round!', 'Who chope this seat with umbrella?',
+    'Okay, last kopi for today. Maybe.', 'Hello? Cannot hear! Kopitiam very noisy!',
+  ];
+  static LOOKS = {
+    auntie: { hair: 'perm', sleeve: 'short', pattern: 'floral', ear: '#f2c230', carry: 'bag' },
+    pek: { hair: 'baldSide', sleeve: 'none', pattern: 'singlet', shorts: true, glasses: true, carry: 'paper' },
+    office: { hair: 'neat', sleeve: 'long', pattern: 'tie', glasses: true, carry: 'phone' },
+    student: { hair: 'spiky', sleeve: 'short', pattern: 'school', shorts: true, back: 'bag' },
+    ahma: { hair: 'bun', sleeve: 'long', pattern: 'samfu', carry: 'cane' },
+    beng: { hair: 'spiky', sleeve: 'short', pattern: 'chain', shades: true },
+    worker: { hair: 'hardhat', sleeve: 'short', pattern: 'vest', stache: '#1a1410' },
+    nurse: { hair: 'hijab', sleeve: 'long', pattern: 'nurse' },
+    rider: { hair: 'helmet', sleeve: 'long', pattern: 'rider', back: 'box' },
+    raju: { hair: 'neat', sleeve: 'short', pattern: 'plain', stache: '#f2f0ea' },
+    uncle: { hair: 'baldSide', sleeve: 'none', pattern: 'singlet', glasses: true, stubble: true, towel: true },
+  };
+
+  build3D() {
+    const T = window.THREE, C = Component, self = this;
+    if (T.ColorManagement) T.ColorManagement.legacyMode = false;
+    const W = { T, cust: new Map(), arm: [14, -38, -14, 38], t: 0, steam: [] };
+    this.w3 = W;
+    W.lite = !!this.state.touch || (navigator.hardwareConcurrency || 8) <= 4;
+    W.prScale = 1; W.ft = []; 
+    const r = new T.WebGLRenderer({ antialias: !W.lite, powerPreference: 'high-performance' });
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
+    const cv = r.domElement; cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;';
+    this.host.appendChild(cv);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 16 / 9, 0.5, 440);
+    scene.background = new T.Color('#3b2a33');
+    Object.assign(W, { r, scene, cam });
+
+    // ---------- tiny helpers ----------
+    const VX = 0.062; W.VX = VX;
+    const matC = new Map(), geoC = new Map();
+    const cm = (c, o) => { const k = c + (o ? JSON.stringify(o) : ''); let m = matC.get(k); if (!m) { m = new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.82, metalness: 0 }, o || {})); matC.set(k, m); } return m; };
+    const bgeo = (w, h, d) => { const k = w + ',' + h + ',' + d; let g = geoC.get(k); if (!g) { g = new T.BoxGeometry(w, h, d); geoC.set(k, g); } return g; };
+    const M = m => (typeof m === 'string' ? cm(m) : m);
+    // world-unit box at center (x,y,z)
+    const box = (w, h, d, m, x, y, z, parent, noShadow) => { const b = new T.Mesh(bgeo(w, h, d), M(m)); b.position.set(x, y, z); b.castShadow = !noShadow; b.receiveShadow = true; (parent || scene).add(b); return b; };
+    // voxel-unit box, centered at (x,y,z) voxels
+    const vb = (parent, w, h, d, x, y, z, m) => box(w * VX, h * VX, d * VX, m, x * VX, y * VX, z * VX, parent);
+    const cyl = (rt, rb, h, m, x, y, z, seg, parent) => { const c = new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg || 20), M(m)); c.position.set(x, y, z); c.castShadow = true; c.receiveShadow = true; (parent || scene).add(c); return c; };
+    const tex = (w, h, draw, opt) => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; draw(g, w, h);
+      const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding;
+      if (opt && opt.pixel) { t.magFilter = T.NearestFilter; t.minFilter = T.NearestFilter; t.generateMipmaps = false; } else t.anisotropy = 8;
+      if (opt && opt.rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(opt.rep[0], opt.rep[1]); }
+      return t;
+    };
+    const FONT = "'Pixelify Sans','PingFang SC','Hiragino Sans GB','Noto Sans SC','Microsoft YaHei',sans-serif";
+    const shade = (hex, k) => '#' + new T.Color(hex).multiplyScalar(k).getHexString();
+
+    // ---------- light ----------
+    // golden hour: low, deep-orange sun raking in from the open side; lilac sky fill for the shadows
+    const hemi = new T.HemisphereLight('#ffd0a6', '#6a4a72', 0.4); scene.add(hemi); W.hemi = hemi;
+    const sun = new T.DirectionalLight('#ffa55a', 2.05);
+    sun.castShadow = true; sun.shadow.mapSize.set(W.lite ? 1024 : 2048, W.lite ? 1024 : 2048);
+    Object.assign(sun.shadow.camera, { left: -21, right: 21, top: 19, bottom: -19, near: 1, far: 80 });
+    sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
+    sun.target.position.set(-6, 0, 6); sun.position.set(-24, 8.5, 17); scene.add(sun, sun.target);
+    W.sunDir = new T.Vector3().subVectors(sun.position, sun.target.position).normalize();
+    const fill = new T.DirectionalLight('#9a86ff', 0.3); fill.position.set(10, 6, -8); scene.add(fill);
+    W.sun = sun; W.fill = fill; W.stallLights = [];
+    // two looks the day cycles between: bright white daylight (0) and golden hour (1)
+    const L = (a, b) => [new T.Color(a), new T.Color(b)];
+    W.LOOK = {
+      sun: L('#fff1dc', '#ffa55a'), sunI: [1.75, 2.05], sunOff: [new T.Vector3(-8, 17, 9), new T.Vector3(-18, 8.5, 11)],
+      sky: L('#eef3ff', '#ffd0a6'), ground: L('#b3a6ae', '#6a4a72'), hemiI: [0.62, 0.4],
+      fill: L('#c9d2ff', '#9a86ff'), fillI: [0.14, 0.3], fog: L('#c4d6e4', '#d99a7a'),
+      bg: [['#7fb3e2', '#a9cdec', '#d6e7f3', '#eef2f0'], ['#2e2342', '#8c4a63', '#e2805c', '#ffc27a']],
+    };
+    W.bgDraw = (g, w, h) => {
+      const k = W.lightG || 0, gr = g.createLinearGradient(0, 0, 0, h), mix = (a, b) => '#' + new T.Color(a).lerp(new T.Color(b), k).getHexString();
+      [0, 0.45, 0.75, 1].forEach((p, i) => gr.addColorStop(p, mix(W.LOOK.bg[0][i], W.LOOK.bg[1][i]))); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    };
+    W.applyLight = gk => {
+      const X = W.LOOK, lerp = (a, b) => a + (b - a) * gk;
+      W.sun.color.lerpColors(X.sun[0], X.sun[1], gk); W.sun.intensity = lerp(X.sunI[0], X.sunI[1]);
+      W.sun.position.copy(W.sun.target.position).add(new T.Vector3().lerpVectors(X.sunOff[0], X.sunOff[1], gk));
+      W.sunDir.subVectors(W.sun.position, W.sun.target.position).normalize();
+      W.hemi.color.lerpColors(X.sky[0], X.sky[1], gk); W.hemi.groundColor.lerpColors(X.ground[0], X.ground[1], gk); W.hemi.intensity = lerp(X.hemiI[0], X.hemiI[1]);
+      W.fill.color.lerpColors(X.fill[0], X.fill[1], gk); W.fill.intensity = lerp(X.fillI[0], X.fillI[1]);
+      if (scene.fog) scene.fog.color.lerpColors(X.fog[0], X.fog[1], gk);
+      W.stallLights.forEach(p => { p.intensity = lerp(0.7, 1.4); });
+      if (W.bgTex && Math.abs(gk - (W.bgG ?? -1)) > 0.015) { W.bgG = gk; W.lightG = gk; const c = W.bgTex.image, g = c.getContext('2d'); W.bgDraw(g, c.width, c.height); W.bgTex.needsUpdate = true; }
+    };
+    W.lightG = 0; scene.background = W.bgTex = tex(4, 256, (g, w, h) => W.bgDraw(g, w, h));
+    scene.fog = new T.Fog('#d99a7a', 48, 120);
+
+    // ---------- room ----------
+    const floorT = tex(128, 128, (g, w) => { g.fillStyle = '#c8bfc4'; g.fillRect(0, 0, w, w); g.fillStyle = '#fbf6f3'; g.fillRect(3, 3, w - 6, w - 6); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(6, 6, 40, 4); }, { rep: [53.6, 40] });
+    const floor = new T.Mesh(new T.PlaneGeometry(26.8, 20), cm('#ffffff', { map: floorT, roughness: 0.55 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(-7, 0, 6.8); floor.receiveShadow = true; scene.add(floor);
+    box(27, 0.38, 20.2, '#d9d0d2', -7, -0.21, 6.8, null, true);
+    // outside: grass, pavement, trees (seen when zoomed out)
+    const grass = new T.Mesh(new T.PlaneGeometry(140, 140), cm('#3f6e4e', { roughness: 1 })); grass.rotation.x = -Math.PI / 2; grass.position.set(-7, -0.4, 6.8); grass.receiveShadow = true; scene.add(grass);
+    box(31, 0.06, 2.2, '#b9b2ad', -7, -0.37, 18.0, null, true); box(2.2, 0.06, 24, '#b9b2ad', -21.6, -0.37, 6.8, null, true);
+    box(40, 0.04, 4, '#4a4a52', -7, -0.38, 21.4, null, true);
+    for (let i = 0; i < 15; i++) box(1.0, 0.02, 0.18, '#f1efe8', -25 + i * 2.6, -0.35, 21.4, null, true);
+    [[-23.4, -2], [-23.4, 3], [-23.4, 8], [-23.4, 13], [-23.4, 17.5], [-18, 24.2], [-11, 24.2], [-4, 24.2], [3, 24.2], [9, 15], [9, 9], [9, 3], [9, -3], [-18, -5.6], [-11, -5.6], [-4, -5.6], [3, -5.6]].forEach(([x, z], i) => {
+      box(0.3, 1.4, 0.3, '#7a5236', x, 0.3, z);
+      box(1.6, 1.3, 1.6, i % 2 ? '#2f6a3c' : '#3a7646', x, 1.55, z); box(1.1, 0.7, 1.1, i % 2 ? '#3a7646' : '#468553', x + 0.15, 2.4, z - 0.1);
+    });
+    // ---------- the neighbourhood: voxel HDB blocks + Marina Bay skyline ----------
+    const bakedMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
+    // merge every plain-coloured mesh under `root` into one vertex-coloured mesh (one draw call per landmark)
+    const bake = root => {
+      root.updateMatrixWorld(true);
+      const inv = new T.Matrix4().copy(root.matrixWorld).invert(), M = new T.Matrix4(), nm = new T.Matrix3(), v = new T.Vector3();
+      const list = []; root.traverse(o => { if (o.isMesh && !o.userData.keep && !Array.isArray(o.material) && !o.material.map) list.push(o); });
+      let nv = 0, ni = 0; list.forEach(o => { nv += o.geometry.attributes.position.count; ni += o.geometry.index.count; });
+      const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = new Uint32Array(ni);
+      let vo = 0, io = 0;
+      list.forEach(o => {
+        const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, I = g.index, c = o.material.color;
+        M.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(M);
+        for (let i = 0; i < P.count; i++) {
+          const j = (vo + i) * 3;
+          v.fromBufferAttribute(P, i).applyMatrix4(M); pos[j] = v.x; pos[j + 1] = v.y; pos[j + 2] = v.z;
+          v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor[j] = v.x; nor[j + 1] = v.y; nor[j + 2] = v.z;
+          col[j] = c.r; col[j + 1] = c.g; col[j + 2] = c.b;
+        }
+        for (let i = 0; i < I.count; i++) idx[io + i] = I.getX(i) + vo;
+        vo += P.count; io += I.count;
+      });
+      list.forEach(o => o.parent.remove(o));
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
+      geo.setIndex(new T.BufferAttribute(idx, 1)); geo.computeBoundingSphere();
+      const mesh = new T.Mesh(geo, bakedMat); mesh.userData.keep = true; root.add(mesh); root.userData.dyn = true;
+      return mesh;
+    };
+    const B = (w, h, d, c, x, y, z, p, ry, rz) => { const m = box(w, h, d, c, x, y, z, p, true); m.castShadow = false; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz; return m; };
+    // big ground, Marina Bay water and promenade
+    const ground = new T.Mesh(new T.PlaneGeometry(900, 900), cm('#4a6a50', { roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.46, 0); scene.add(ground);
+    const bay = new T.Mesh(new T.PlaneGeometry(260, 230), new T.MeshStandardMaterial({ color: '#3d82ad', roughness: 0.12, metalness: 0.15 })); bay.rotation.x = -Math.PI / 2; bay.position.set(140, -0.38, -150); scene.add(bay);
+    const prom = new T.Group(); scene.add(prom);
+    B(260, 0.5, 2, '#d8d0c4', 140, -0.3, -35, prom); B(2, 0.5, 230, '#d8d0c4', 10, -0.3, -150, prom);
+    for (let i = 0; i < 26; i++) { const x = 16 + i * 9; B(0.3, 4, 0.3, '#3a3a3a', x, 1.7, -35.4, prom); B(0.9, 0.5, 0.9, '#fff2c4', x, 3.9, -35.4, prom); }
+    bake(prom);
+
+    // HDB slab blocks
+    W.blocks = [];
+    const facade = col => {
+      const t = tex(32, 12, g => {
+        const px = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
+        px(col, 0, 0, 32, 12); px('#f4efe6', 0, 10, 32, 2); px(shade(col, 0.88), 0, 9, 32, 1);
+        [3, 19].forEach(x0 => { px('#f2ede4', x0, 2, 9, 6); px('#3f4d5e', x0 + 1, 3, 7, 4); px('#6f8aa0', x0 + 1, 3, 3, 1); px('#f2ede4', x0 + 4, 3, 1, 4); });
+        px('#8b5a2b', 12, 2, 6, 1); px('#d8392b', 13, 3, 1, 2); px('#3a7bd5', 15, 3, 1, 3); px('#f2c230', 16, 3, 1, 2);
+      });
+      t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.NearestFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true;
+      return t;
+    };
+    const texBox = (w, h, d, uw, vh) => { const g = new T.BoxGeometry(w, h, d), uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < uv.count; i++) { const [fw, fh] = dims[Math.floor(i / 4)]; uv.setXY(i, uv.getX(i) * fw / uw, uv.getY(i) * fh / vh); } return g; };
+    const facC = {};
+    const hdb = (x, z, ry, floors, col, len) => {
+      const g = new T.Group(); g.position.set(x, -0.4, z); g.rotation.y = ry; scene.add(g);
+      const L = len || 18, D = 5.5, SH = 2.2, VD = 3, H = floors * SH;
+      const main = new T.Mesh(texBox(L, H, D, 4.4, SH), new T.MeshStandardMaterial({ map: facC[col] || (facC[col] = facade(col)), roughness: 0.9 }));
+      main.position.y = VD + H / 2; main.userData.keep = true; g.add(main);
+      B(L - 1.4, VD, D - 1.8, '#bfb7ad', 0, VD / 2, 0, g);
+      for (let i = 0; i <= 5; i++) { const px = -L / 2 + 0.5 + i * (L - 1) / 5; B(0.7, VD, 0.7, '#ece6dc', px, VD / 2, D / 2 - 0.35, g); B(0.7, VD, 0.7, '#ece6dc', px, VD / 2, -D / 2 + 0.35, g); }
+      B(L + 0.5, 0.7, D + 0.5, shade(col, 0.8), 0, VD + H + 0.35, 0, g);
+      B(3.4, 2.4, 3.4, '#ebe5da', L * 0.25, VD + H + 1.9, 0, g); B(3, 1.8, 2.4, '#9fb4c0', -L * 0.22, VD + H + 1.6, 0, g);
+      B(0.3, H, 2, shade(col, 0.68), L / 2 + 0.12, VD + H / 2, 0, g); B(0.3, H, 2, shade(col, 0.68), -L / 2 - 0.12, VD + H / 2, 0, g);
+      B(L + 0.2, 0.5, 0.4, shade(col, 0.7), 0, VD + 0.25, D / 2 + 0.1, g);
+      bake(g);
+      W.blocks.push({ g, x, z, r: L / 2 + 2 });
+    };
+    const PAL = ['#f2c6b4', '#bfe0d5', '#f4e1a1', '#c9c4ea', '#f6b9b9', '#cfe3f5', '#e9d2b0'];
+    [[-48, -26, 0, 12], [-28, -27, 0, 14], [-8, -26, 0, 11],
+     [-52, -6, Math.PI / 2, 13], [-54, 14, Math.PI / 2, 15], [-52, 34, Math.PI / 2, 12],
+     [-38, 44, 0, 14], [-18, 46, 0, 12], [2, 44, 0, 15], [22, 46, 0, 13],
+     [34, 30, Math.PI / 2, 12], [36, 12, Math.PI / 2, 14],
+     [-70, -20, 0.3, 16], [-72, 22, Math.PI / 2, 16], [-30, 66, 0, 16], [10, 68, 0, 15], [54, 50, Math.PI / 2, 15]].forEach(([x, z, ry, fl], i) => hdb(x, z, ry, fl, PAL[i % PAL.length], i % 3 === 2 ? 14 : 18));
+
+    // Singapore Flyer (the wheel turns slowly)
+    const fly = new T.Group(); fly.position.set(32, -0.4, -70); scene.add(fly);
+    fly.rotation.y = Math.atan2(-7 - 32, 7 + 70);
+    const R = 26, HC = 33;
+    B(44, 5, 14, '#ddd6cb', 0, 2.5, 0, fly); B(44, 1, 14, '#9fd0e0', 0, 5.5, 0, fly); B(40, 0.6, 46, '#c7cfb3', 0, -0.1, 0, fly);
+    [-1, 1].forEach(sd => { [-1, 1].forEach(fb => { const len = Math.hypot(13, HC); B(1.4, len, 1.4, '#e9edef', sd * 6.5, HC / 2, fb * 4, fly, 0, sd * Math.atan2(13, HC)); }); });
+    B(2, 2, 10, '#c9cfd2', 0, HC, 0, fly);
+    const wheel = new T.Group(); wheel.position.set(0, HC, 0); fly.add(wheel);
+    const SEG = 44;
+    for (let i = 0; i < SEG; i++) { const a = i / SEG * Math.PI * 2, sl = 2 * R * Math.sin(Math.PI / SEG) + 0.3; B(sl, 1.0, 1.4, '#f4f6f7', Math.cos(a) * R, Math.sin(a) * R, 0, wheel, 0, a + Math.PI / 2); B(sl * 0.9, 0.5, 0.8, '#d5dadd', Math.cos(a) * (R - 2.2), Math.sin(a) * (R - 2.2), 0, wheel, 0, a + Math.PI / 2); }
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; B(R, 0.25, 0.25, '#b8c0c4', Math.cos(a) * R / 2, Math.sin(a) * R / 2, 0, wheel, 0, a); }
+    for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; B(2.6, 1.8, 2.8, i % 7 ? '#bfe3f2' : '#ffd23f', Math.cos(a) * (R + 1.6), Math.sin(a) * (R + 1.6), 0, wheel, 0, a); }
+    B(3, 3, 3, '#9aa3a8', 0, 0, 0, wheel);
+    bake(wheel); bake(fly); W.flyerWheel = wheel;
+
+    // Marina Bay Sands: three towers with stepped, splayed legs and the SkyPark "ship" on top
+    const mbs = new T.Group(); mbs.position.set(84, -0.4, -100); mbs.rotation.y = Math.atan2(-7 - 84, 7 + 100); scene.add(mbs);
+    const TH = 66, TW = 6.5, TD = 9;
+    [-24, 0, 24].forEach(ox => {
+      B(TW, TH, TD, '#8fb0c8', ox + 3.6, TH / 2, 0, mbs);
+      for (let k = 0; k < 11; k++) { const sp = Math.pow((11 - k) / 11, 2) * 7, y0 = k * TH / 11; B(TW, TH / 11 + 0.02, TD, '#86a8c2', ox - 3.6 - sp, y0 + TH / 22, 0, mbs); B(TW + 0.3, 0.5, TD + 0.3, '#4f6b82', ox - 3.6 - sp, y0 + 1.2, 0, mbs); }
+      for (let y = 2.5; y < TH; y += 3) B(TW + 0.3, 0.5, TD + 0.3, '#4f6b82', ox + 3.6, y, 0, mbs);
+    });
+    B(84, 3.2, 13, '#f1f4f5', 9, TH + 1.6, 0, mbs); B(80, 0.5, 4, '#5fc0e6', 6, TH + 3.4, -3.4, mbs);
+    for (let i = 0; i < 18; i++) B(1.2, 1.6, 1.2, '#4f9a45', -28 + i * 4.2, TH + 4, 3.2, mbs);
+    B(70, 1, 30, '#c9c1b2', 0, -0.1, 0, mbs);
+    // ArtScience-ish lotus in front
+    const lot = [0, 1, 2, 3, 4].map(i => B(3.6, 9 - Math.abs(i - 2) * 1.6, 3.6, '#f6f2ec', 30 + (i - 2) * 3.3, 5 - Math.abs(i - 2) * 0.8, 20, mbs, 0, (i - 2) * 0.18));
+    bake(mbs);
+
+    // Gardens by the Bay: Supertrees + skyway + the two glass domes
+    const gbb = new T.Group(); gbb.position.set(132, -0.4, -78); scene.add(gbb);
+    B(70, 1, 50, '#a9bf8e', 0, -0.1, 0, gbb);
+    const supertree = (x, z, h) => {
+      for (let y = 0; y < h; y += 2) { const w = 2.2 - (y / h) * 1.1; B(w, 2.05, w, y % 4 ? '#6a4f86' : '#58406f', x, y + 1, z, gbb); if (y % 6 === 2) B(w + 0.3, 0.6, w + 0.3, '#5c9a45', x, y + 1.2, z, gbb); }
+      [3, 5.2, 7.4, 9.6].forEach((w, k) => { B(w, 0.9, w, k % 2 ? '#c2509a' : '#9c4a9e', x, h + k * 0.9, z, gbb); B(w + 0.4, 0.3, w + 0.4, '#68b04f', x, h + k * 0.9 + 0.5, z, gbb); });
+      B(1.6, 1.4, 1.6, '#f2c230', x, h + 4.4, z, gbb);
+    };
+    [[-14, -6, 34], [-6, 4, 40], [4, -8, 28], [12, 6, 36], [-20, 10, 24], [20, -4, 26], [-2, 14, 22], [8, 18, 30]].forEach(([x, z, h]) => supertree(x, z, h));
+    B(18, 0.6, 1.4, '#e9edef', 3, 21, -2, gbb, Math.atan2(10, 18));
+    const dome = (x, z, w, d, h) => { for (let k = 0; k < 7; k++) { const f = Math.cos(k / 7 * Math.PI / 2); B(w * f, h / 7 + 0.02, d * f, k % 2 ? '#d6eef4' : '#c3e2ec', x, k * h / 7 + h / 14, z, gbb); } B(w * 0.4, 0.6, 0.4, '#ffffff', x, h, z, gbb); };
+    dome(-26, -22, 26, 14, 13); dome(4, -24, 20, 16, 16);
+    bake(gbb);
+
+    // CBD towers behind the bay
+    const cbd = new T.Group(); scene.add(cbd);
+    [[-10, -150, 60, '#6f8aa3'], [8, -160, 82, '#8aa0b4'], [24, -148, 52, '#5f7a92'], [40, -165, 74, '#9aa9b8'], [-28, -170, 66, '#7790a6'], [58, -150, 48, '#6d8599'], [-44, -152, 44, '#8899aa'], [74, -172, 58, '#7f93a6']].forEach(([x, z, h, c]) => {
+      B(14, h, 12, c, x, h / 2 - 0.4, z, cbd);
+      for (let y = 3; y < h; y += 3.2) B(14.3, 0.6, 12.3, shade(c, 0.72), x, y, z, cbd);
+      B(6, 4, 6, shade(c, 0.85), x, h + 1.6, z, cbd);
+    });
+    bake(cbd);
+    [fly, mbs, gbb, cbd].forEach(g => g.scale.multiplyScalar(0.8));
+    const wallM = cm('#f8e2da', { roughness: 0.95 });
+    W.wallBack = [box(27.2, 3.4, 0.3, wallM, -7, 1.7, -3.35), box(27.2, 0.12, 0.34, '#d7c2c0', -7, 3.44, -3.35), box(27.2, 0.5, 0.06, '#e9d3cf', -7, 0.25, -3.18, null, true)];
+    W.wallRight = [box(0.3, 3.4, 20.3, wallM, 6.55, 1.7, 6.8), box(0.34, 0.12, 20.3, '#d7c2c0', 6.55, 3.44, 6.8), box(0.06, 0.5, 20, '#e9d3cf', 6.38, 0.25, 6.8, null, true)];
+    [...W.wallBack, ...W.wallRight].forEach(m => { m.userData.dyn = true; });
+
+    // ---------- signs ----------
+    W.redraw = [];
+    const signTex = (w, h, bg, fg, a, b, sub) => { const draw = (g, cw, ch) => {
+      g.fillStyle = bg; g.fillRect(0, 0, cw, ch);
+      g.strokeStyle = fg; g.lineWidth = 10; g.strokeRect(14, 14, cw - 28, ch - 28);
+      g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '700 ' + Math.round(ch * (sub ? 0.36 : 0.44)) + 'px ' + FONT; g.fillText(a, cw / 2, ch * (sub ? 0.36 : 0.5));
+      if (sub) { g.font = '700 ' + Math.round(ch * 0.22) + 'px ' + FONT; g.fillText(sub, cw / 2, ch * 0.74); }
+      if (b) { g.font = '700 ' + Math.round(ch * 0.3) + 'px ' + FONT; g.fillText(b, cw / 2, ch * 0.78); }
+    }; const t = tex(Math.round(w * 256), Math.round(h * 256), draw); W.redraw.push(() => { const c = t.image, g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); draw(g, c.width, c.height); t.needsUpdate = true; }); return t; };
+    W.signTex = signTex;
+    const signBoard = (w, h, t, x, y, z, ry) => {
+      const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; scene.add(g);
+      box(w + 0.08, h + 0.08, 0.08, '#d0d6da', 0, 0, -0.03, g);
+      const p = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.28 })); p.position.z = 0.035; g.add(p);
+      return g;
+    };
+
+    // ---------- Ah Huat Kopi stall (counter faces -x, toward the queue) ----------
+    const steel = cm('#cdd4d8', { metalness: 0.55, roughness: 0.3 }), steelDk = cm('#9aa3a8', { metalness: 0.5, roughness: 0.35 });
+    const CX = 2.95, CTOP = 0.74;
+    box(0.72, CTOP - 0.04, 3.6, steel, CX, (CTOP - 0.04) / 2, -1.15);
+    box(0.8, 0.05, 3.7, '#eef1f2', CX, CTOP - 0.015, -1.15);
+    box(0.06, 0.5, 3.4, steelDk, CX - 0.37, 0.4, -1.15, null, true);
+    // glass cabinet with kaya toast
+    const glass = new T.MeshStandardMaterial({ color: '#e8f6ff', transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1, depthWrite: false });
+    box(0.66, 0.5, 0.9, glass, CX, CTOP + 0.25, 0.05, null, true);
+    box(0.7, 0.04, 0.94, steel, CX, CTOP + 0.51, 0.05);
+    box(0.6, 0.02, 0.84, '#ffffff', CX, CTOP + 0.24, 0.05, null, true);
+    [[-0.15, -0.2], [0.12, -0.18], [-0.1, 0.18], [0.14, 0.2]].forEach(([dx, dz], i) => { box(0.16, 0.05, 0.16, i % 2 ? '#e3a24a' : '#d0893a', CX + dx, CTOP + 0.06, 0.05 + dz); box(0.16, 0.05, 0.16, '#c77d32', CX + dx, CTOP + 0.28, 0.05 + dz); });
+    // posts + signs
+    [[CX - 0.33, 0.55], [CX - 0.33, -2.9]].forEach(([x, z]) => box(0.07, 2.6, 0.07, steelDk, x, 1.3, z));
+    box(0.07, 0.07, 3.5, steelDk, CX - 0.33, 2.58, -1.17);
+    const ahT = signTex(3.2, 0.7, '#d8392b', '#ffd23f', 'AH HUAT KOPI', null, '亚发咖啡 · KOPITIAM DRINK STALL');
+    signBoard(3.2, 0.7, ahT, CX - 0.36, 2.25, -1.17, -Math.PI / 2);
+    const kT = signTex(1.6, 0.5, '#2d6a5a', '#ffffff', 'KOPI & TEH', '咖啡 · 茶');
+    signBoard(1.6, 0.5, kT, 4.4, 2.6, 0.62, 0);
+    box(0.06, 0.6, 0.06, steelDk, 3.65, 2.6, 0.6); box(0.06, 0.6, 0.06, steelDk, 5.15, 2.6, 0.6);
+
+    // back counter against the right wall
+    box(0.75, 0.9, 3.6, steel, 5.95, 0.45, -1.15);
+    box(0.8, 0.04, 3.7, '#eef1f2', 5.95, 0.92, -1.15);
+    // urns
+    [[-0.1, '#d7dde0'], [-0.75, '#d7dde0']].forEach(([z]) => { cyl(0.22, 0.22, 0.62, steel, 5.95, 1.25, z, 24); cyl(0.18, 0.22, 0.08, steel, 5.95, 1.6, z, 24); cyl(0.04, 0.04, 0.06, '#1a1410', 5.95, 1.67, z, 8); box(0.12, 0.05, 0.05, '#1a1410', 5.7, 1.05, z); });
+    W.steamSrc = [[5.95, 1.72, -0.1], [5.95, 1.72, -0.75], [5.9, 1.45, -2.3]];
+    // stove + kettle
+    box(0.6, 0.12, 0.6, '#3a3a3a', 5.95, 0.98, -2.3); cyl(0.2, 0.24, 0.32, steel, 5.92, 1.2, -2.3, 20); cyl(0.04, 0.04, 0.25, steel, 5.72, 1.3, -2.3, 8).rotation.z = 1.0;
+    // tins + cups on the counter
+    ['#f4e4b0', '#f4e4b0', '#2f5fa8', '#f4e4b0', '#c8202a'].forEach((c, i) => { cyl(0.07, 0.07, 0.16, c, 5.82, 1.02, -1.25 - i * 0.17, 14); cyl(0.071, 0.071, 0.05, i === 2 ? '#ffffff' : '#c8202a', 5.82, 1.03, -1.25 - i * 0.17, 14); });
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { cyl(0.06, 0.05, 0.1, '#ffffff', 6.12, 1.0 + j * 0.1, -1.4 - i * 0.16, 12); }
+    // shelf
+    box(0.35, 0.05, 3.2, '#8b5a2b', 6.2, 1.95, -1.15);
+    ['#1f6b3a', '#1f6b3a', '#f4e4b0', '#f4e4b0', '#2f5fa8', '#c8202a', '#5b3a24', '#f4e4b0', '#e2731f'].forEach((c, i) => cyl(0.08, 0.08, i < 2 ? 0.34 : 0.22, c, 6.2, 1.98 + (i < 2 ? 0.17 : 0.11), -2.5 + i * 0.32, 12));
+    // toaster + bread
+    box(0.4, 0.26, 0.26, '#e9ecee', 5.0, 0.13, 0.9); box(0.3, 0.1, 0.05, '#e3a24a', 5.0, 0.3, 0.86);
+    // hanging bulbs
+    W.bulbs = [];
+    [[4.2, -0.35], [4.2, -2.1]].forEach(([x, z]) => {
+      cyl(0.006, 0.006, 0.9, '#1a1410', x, 2.95, z, 4);
+      const bulb = new T.Mesh(new T.SphereGeometry(0.07, 12, 8), new T.MeshStandardMaterial({ color: '#ffe2a8', emissive: '#ffb347', emissiveIntensity: 3 })); bulb.position.set(x, 2.45, z); scene.add(bulb);
+      const pl = new T.PointLight('#ffb05a', 1.4, 4.2, 2); pl.position.set(x, 2.35, z); scene.add(pl); W.stallLights.push(pl);
+      W.bulbs.push(bulb);
+    });
+    // glow sprite texture
+    const glowT = tex(64, 64, (g, w) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,214,150,1)'); gr.addColorStop(0.3, 'rgba(255,180,90,.45)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+    W.bulbs.forEach(b => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowT, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); sp.scale.set(0.9, 0.9, 1); b.add(sp); });
+
+    // ---------- neighbour stalls along the back wall ----------
+    const stallBack = (x0, w, color, name, sub, shutter) => {
+      const xc = x0 + w / 2;
+      box(w, 0.86, 0.75, steel, xc, 0.43, -2.6);
+      box(w + 0.05, 0.04, 0.8, '#eef1f2', xc, 0.88, -2.6);
+      box(0.06, 2.6, 0.06, steelDk, x0 + 0.05, 1.3, -2.2); box(0.06, 2.6, 0.06, steelDk, x0 + w - 0.05, 1.3, -2.2);
+      signBoard(w - 0.1, 0.55, signTex(w - 0.1, 0.55, color, '#ffffff', name, null, sub), xc, 2.35, -2.17, 0);
+      if (shutter) { const st = tex(32, 32, (g, a) => { for (let y = 0; y < a; y += 4) { g.fillStyle = y % 8 ? '#a9b0b4' : '#c5cbce'; g.fillRect(0, y, a, 4); } }, { rep: [3, 6] }); box(w - 0.12, 1.8, 0.04, cm('#ffffff', { map: st, metalness: 0.3, roughness: 0.5 }), xc, 1.12, -2.22); }
+      return xc;
+    };
+    const ck = stallBack(-3.4, 2.6, '#1f5f9e', 'CHICKEN RICE', '海南鸡饭 · #01-22');
+    box(1.1, 0.55, 0.4, glass, ck - 0.4, 1.18, -2.45, null, true);
+    for (let i = 0; i < 3; i++) { const b = cyl(0.12, 0.14, 0.24, '#d48a3a', ck - 0.75 + i * 0.32, 1.35, -2.45, 10); b.rotation.x = 0.3; }
+    stallBack(-6.6, 2.8, '#e8742a', 'CHAR KWAY TEOW', '炒粿条 · #01-21', true);
+    stallBack(-9.8, 2.8, '#7a2e8e', 'NASI LEMAK', '#01-20', true);
+    const wm = stallBack(-13.0, 2.8, '#b5462b', 'WANTON MEE', '云吞面 · #01-19');
+    for (let i = 0; i < 4; i++) cyl(0.11, 0.09, 0.08, '#ffffff', wm - 0.9 + i * 0.4, 0.94, -2.55, 12);
+    stallBack(-16.2, 2.8, '#2b6cb5', 'SATAY', '沙爹 · #01-18', true);
+    const fb = stallBack(-19.6, 3.0, '#3a8f6b', 'FISHBALL NOODLE', '鱼圆面 · #01-17');
+    cyl(0.24, 0.26, 0.34, steel, fb - 0.6, 1.07, -2.55, 18); cyl(0.24, 0.26, 0.34, steel, fb + 0.3, 1.07, -2.55, 18);
+    // drinks fridge + posters
+    box(0.7, 1.7, 0.6, '#f1f4f6', 0.4, 0.85, -2.85); box(0.56, 1.2, 0.02, '#bfe3f2', 0.4, 1.0, -2.54, null, true);
+    box(0.7, 0.3, 0.02, '#c8202a', 0.4, 1.78, -2.54, null, true);
+    // ceiling fans
+    W.fans = [];
+    [[-4.5, 2.6], [1.2, 4.6], [-9, 4.2], [-14, 3.6], [-18, 8.8], [-12.5, 9.6], [-6.5, 10.6], [0.5, 11], [-15, 14.6], [-8.5, 15.2], [3.4, 15.4]].forEach(([x, z]) => {
+      const g = new T.Group(); g.position.set(x, 3.15, z); g.userData.dyn = true; scene.add(g);
+      cyl(0.08, 0.1, 0.08, '#f1efe8', 0, 0, 0, 12, g);
+      for (let k = 0; k < 3; k++) { const b = box(0.62, 0.012, 0.12, '#f1efe8', Math.cos(k * 2.094) * 0.36, -0.02, Math.sin(k * 2.094) * 0.36, g); b.rotation.y = -k * 2.094; }
+      W.fans.push(g);
+    });
+
+    // ---------- tables + stools ----------
+    const stool = (x, z, c) => { const s = cyl(0.13, 0.17, 0.42, cm(c, { roughness: 0.5 }), x, 0.21, z, 4); s.rotation.y = Math.PI / 4 + x; box(0.2, 0.02, 0.2, shade(c, 0.85), x, 0.425, z).rotation.y = Math.PI / 4 + x; };
+    const chair = (x, z, a) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = a; scene.add(g); const wm = cm('#f4f1ee', { roughness: 0.45 }); box(0.4, 0.04, 0.4, wm, 0, 0.44, 0, g); box(0.4, 0.42, 0.04, wm, 0, 0.66, -0.2, g); [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]].forEach(([dx, dz]) => box(0.04, 0.44, 0.04, wm, dx, 0.22, dz, g)); };
+    // a staggered grid of tables across the whole floor, leaving the queue lane and stall fronts clear
+    const TABLES = [];
+    const qa = [2.6, -0.6], qb = [-3.9, 3.9];
+    const laneD = (x, z) => { const vx = qb[0] - qa[0], vz = qb[1] - qa[1], t = Math.max(0, Math.min(1, ((x - qa[0]) * vx + (z - qa[1]) * vz) / (vx * vx + vz * vz))); return Math.hypot(x - qa[0] - vx * t, z - qa[1] - vz * t); };
+    for (let row = 0; row < 7; row++) for (let col = 0; col < 10; col++) {
+      const h = (row * 31 + col * 17 + 5) % 11;
+      const x = -18.9 + col * 2.65 + (row % 2) * 1.1 + ((h % 3) - 1) * 0.22, z = 0.75 + row * 2.4 + (((h >> 1) % 3) - 1) * 0.18;
+      if (x > 5.2 || x < -19.4 || z > 15.8) continue;
+      if (laneD(x, z) < 1.5 || (x > 1.5 && z < 2.0) || Math.hypot(x + 0.4, z - 3.0) < 1.4) continue;
+      const n = [0, 1, 2, 2, 3, 1, 2, 0, 3, 1, 2][h], seatsIdx = [0, 2, 1, 3].slice(0, n);
+      TABLES.push({ x, z, c: h % 3 === 0 ? '#f4f1ee' : '#d8392b', seat: h % 5 === 0 ? 'chair' : 'stool', sc: h % 2 ? '#d8392b' : '#3a7bd5', diners: seatsIdx });
+    }
+    const seats = [];
+    TABLES.forEach((t, ti) => {
+      cyl(0.5, 0.5, 0.035, cm(t.c, { roughness: 0.45 }), t.x, 0.74, t.z, 28);
+      cyl(0.515, 0.515, 0.02, cm(shade(t.c, 0.8)), t.x, 0.715, t.z, 28);
+      cyl(0.03, 0.03, 0.7, '#8a8f93', t.x, 0.36, t.z, 8); box(0.6, 0.02, 0.05, '#8a8f93', t.x, 0.02, t.z); box(0.05, 0.02, 0.6, '#8a8f93', t.x, 0.02, t.z);
+      for (let k = 0; k < 4; k++) {
+        const a = k * Math.PI / 2 + 0.5 + ti * 0.3, sx = t.x + Math.sin(a) * 0.74, sz = t.z + Math.cos(a) * 0.74;
+        if (t.seat === 'chair') chair(sx, sz, a + Math.PI); else stool(sx, sz, t.sc);
+        seats.push({ x: sx, z: sz, a, t, used: false, chair: t.seat === 'chair' });
+      }
+      // things on the table: kaya toast, kopi, tissue "chope" packet
+      const items = (ti * 7) % 4;
+      cyl(0.11, 0.1, 0.015, '#ffffff', t.x + 0.15, 0.765, t.z - 0.1, 16);
+      box(0.12, 0.03, 0.09, '#e3a24a', t.x + 0.15, 0.785, t.z - 0.1);
+      cyl(0.045, 0.04, 0.08, '#ffffff', t.x - 0.18, 0.8, t.z + 0.12, 12); cyl(0.04, 0.04, 0.005, '#5b3a24', t.x - 0.18, 0.84, t.z + 0.12, 12);
+      if (items !== 1) box(0.16, 0.08, 0.1, ['#2f9e5b', '#e64aa5', '#3a7bd5', '#f2c230'][ti % 4], t.x - 0.05, 0.8, t.z - 0.22);
+      if (items === 2) W.steamSrc.push([t.x - 0.18, 0.86, t.z + 0.12]);
+    });
+
+    // ---------- outside: dusky window glow on the right wall ----------
+    const winT = tex(64, 64, (g, w) => { const gr = g.createLinearGradient(0, 0, 0, w); gr.addColorStop(0, '#ff8a5a'); gr.addColorStop(1, '#ffd08a'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+    [[2.2], [5.4], [8.6], [11.8], [15]].forEach(([z]) => { const p = new T.Mesh(new T.PlaneGeometry(1.6, 1.1), new T.MeshBasicMaterial({ map: winT })); p.position.set(6.36, 1.9, z); p.rotation.y = -Math.PI / 2; scene.add(p); W.wallRight.push(p, box(0.06, 0.06, 1.7, '#d7c2c0', 6.38, 1.33, z, null, true)); });
+
+    // ---------- voxel people ----------
+    const faceC = new Map();
+    const faceMat = (skin, mood, blink, L) => {
+      const k = [skin, mood, blink ? 1 : 0, L.glasses ? 1 : 0, L.shades ? 1 : 0, L.stache || '', L.stubble ? 1 : 0].join('|');
+      let m = faceC.get(k); if (m) return m;
+      const t = tex(32, 16, (g) => {
+        const sk = mood === 'angry' ? '#ea8a6c' : skin, px = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
+        px(sk, 0, 0, 32, 16);
+        const D = '#2a1d18', R = '#a3433b';
+        if (L.stubble) for (let i = 0; i < 12; i++) px('rgba(40,30,25,.35)', 3 + (i * 5) % 10, 11 + (i * 3) % 4);
+        // brows
+        if (mood === 'angry') { px(D, 3, 5, 1); px(D, 4, 6, 2); px(D, 12, 5, 1); px(D, 10, 6, 2); }
+        else if (mood === 'impatient') { px(D, 3, 6, 3); px(D, 10, 6, 3); }
+        else if (mood === 'happy') { px(D, 3, 4, 3); px(D, 10, 4, 3); }
+        else { px(D, 3, 5, 3); px(D, 10, 5, 3); }
+        // eyes
+        if (blink) { px(D, 4, 8, 2); px(D, 10, 8, 2); }
+        else if (mood === 'happy') { px(D, 3, 8); px(D, 4, 7, 2); px(D, 6, 8); px(D, 9, 8); px(D, 10, 7, 2); px(D, 12, 8); }
+        else if (mood === 'impatient') { px(D, 4, 8, 2); px(D, 10, 8, 2); px('#ffffff', 4, 7, 2); px('#ffffff', 10, 7, 2); }
+        else { px('#ffffff', 4, 7, 2, 2); px('#ffffff', 10, 7, 2, 2); px(D, 5, 7, 1, 2); px(D, 10, 7, 1, 2); }
+        if (L.glasses) { g.strokeStyle = '#1a1410'; g.lineWidth = 1; g.strokeRect(2.5, 6.5, 5, 3); g.strokeRect(8.5, 6.5, 5, 3); px('#1a1410', 7, 7, 2); }
+        if (L.shades) { px('#141414', 2, 6, 12, 3); px('#5aa0c8', 3, 6, 2); px('#5aa0c8', 10, 6, 2); }
+        // nose shadow
+        px(shade(sk, 0.85), 7, 9, 2, 2);
+        // mouth
+        if (mood === 'happy') { px('#5a1e14', 5, 12, 6, 2); px('#ffffff', 6, 12, 4); px(R, 6, 13, 4); px('rgba(240,120,120,.6)', 2, 11, 2); px('rgba(240,120,120,.6)', 12, 11, 2); }
+        else if (mood === 'angry') { px('#5a1e14', 5, 12, 6, 3); px('#ffffff', 5, 12, 6); px('#d8342a', 13, 3, 2, 1); px('#d8342a', 13, 2, 1, 3); }
+        else if (mood === 'impatient') { px(R, 5, 13); px(R, 6, 12); px(R, 7, 13); px(R, 8, 12); px(R, 9, 13); px(R, 10, 12); px('#9fd3ec', 14, 4, 1, 2); }
+        else px(R, 6, 13, 4);
+        if (L.stache) { px(L.stache, 5, 11, 6); px(L.stache, 4, 12); px(L.stache, 11, 12); }
+      }, { pixel: true });
+      m = new T.MeshStandardMaterial({ map: t, roughness: 0.85 }); faceC.set(k, m); return m;
+    };
+    // one-material boxes: the +z face shows the left half of a 32x16 texture, every other face samples the plain right half
+    const atlasC = new Map();
+    const atlasBox = (w, h, d) => { const k = w + ',' + h + ',' + d; let g = atlasC.get(k); if (g) return g; g = new T.BoxGeometry(w, h, d); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) { const face = Math.floor(i / 4); if (face === 4) uv.setX(i, uv.getX(i) * 0.5); else uv.setXY(i, 0.75, 0.5); } uv.needsUpdate = true; atlasC.set(k, g); return g; };
+    const patC = new Map();
+    const torsoMat = (shirt, pattern) => {
+      const k = shirt + pattern + (pattern === 'singlet' ? skin0 : ''); let m = patC.get(k); if (m) return m;
+      const t = tex(32, 16, g => {
+        const px = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
+        px(shirt, 0, 0, 32, 16);
+        if (pattern === 'floral') for (let i = 0; i < 9; i++) { const x = (i * 5 + 2) % 14, y = (i * 7 + 1) % 14; px('#fff6c8', x, y, 2, 2); px('#f2a33a', x, y); }
+        if (pattern === 'tie') { px('#c8202a', 7, 2, 2, 10); px('#8e1219', 7, 11, 2, 2); px('#ffffff', 5, 0, 6, 2); px('#2f6fd0', 3, 9, 3, 2); }
+        if (pattern === 'school') { px('#2c4170', 10, 3, 3, 2); px('#e2731f', 2, 0, 2, 16); px('#e2731f', 12, 0, 2, 16); }
+        if (pattern === 'samfu') { px(shade(shirt, 0.8), 7, 0, 1, 16); for (let y = 3; y < 15; y += 4) px('#2e6b4a', 6, y, 4, 1); }
+        if (pattern === 'chain') { px('#f2c230', 5, 1, 1, 3); px('#f2c230', 10, 1, 1, 3); px('#f2c230', 6, 4, 4, 1); px('#f2c230', 7, 5, 2, 2); px('#c8202a', 3, 9, 10, 1); }
+        if (pattern === 'vest') { px('#ff7a1f', 0, 0, 16, 16); px('#e9f04a', 0, 6, 16, 2); px('#e9f04a', 0, 11, 16, 2); px('#c9c9c9', 0, 7, 16, 1); px('#c9c9c9', 0, 12, 16, 1); px('#3a3a3a', 7, 0, 2, 16); }
+        if (pattern === 'nurse') { px('#ffffff', 6, 4, 4, 4); px('#c8202a', 7, 4, 2, 4); px('#c8202a', 6, 5, 4, 2); px('#7fb6cc', 0, 14, 16, 2); }
+        if (pattern === 'rider') { px('#1d7a44', 7, 0, 2, 16); px('#ffffff', 10, 4, 4, 3); }
+        if (pattern === 'singlet') { px(shade(skin0, 1), 0, 0, 4, 5); px(shade(skin0, 1), 12, 0, 4, 5); px(shade(skin0, 1), 5, 0, 6, 3); [[4, 8], [9, 12], [6, 13]].forEach(([x, y]) => px('rgba(214,176,60,.55)', x, y, 3, 2)); }
+        if (pattern === 'plain') { px(shade(shirt, 0.85), 6, 0, 4, 2); px('#ffffff', 8, 4); px('#ffffff', 8, 8); }
+      }, { pixel: true });
+      m = new T.MeshStandardMaterial({ map: t, roughness: 0.85 }); patC.set(k, m); return m;
+    };
+    let skin0 = '#e0a877';
+
+    W.makePerson = (c, L) => {
+      const root = new T.Group(), body = new T.Group(); root.add(body); scene.add(root);
+      const skin = c.skin, shirt = c.shirt, pants = c.pants, hc = c.hc;
+      skin0 = skin;
+      const sideShirt = cm(shirt), tm = torsoMat(shirt, L.pattern);
+      // legs
+      const leg = side => {
+        const p = new T.Group(); p.position.set(side * 1.7 * VX, 7.4 * VX, 0); body.add(p);
+        if (L.shorts) { vb(p, 3.2, 3, 3.3, 0, -1.4, 0, pants); vb(p, 2.7, 3.8, 2.7, 0, -4.7, 0, skin); }
+        else vb(p, 3.1, 6.6, 3.1, 0, -3.3, 0, pants);
+        vb(p, 3.3, 1.3, 4.2, 0, -6.75, 0.4, c.shoe);
+        return p;
+      };
+      const legL = leg(1), legR = leg(-1);
+      // torso
+      const torso = new T.Mesh(atlasBox(7.4 * VX, 7 * VX, 4.2 * VX), tm);
+      torso.position.set(0, 10.9 * VX, 0); torso.castShadow = torso.receiveShadow = true; body.add(torso);
+      if (L.towel) { vb(body, 2.4, 1.2, 4.6, 2.4, 14.6, 0, '#ffffff'); vb(body, 2.5, 5, 0.8, 2.4, 12.4, 2.2, '#ffffff'); vb(body, 2.6, 0.6, 0.9, 2.4, 11, 2.2, '#3f73c4'); }
+      if (L.back === 'bag') { vb(body, 6, 6.4, 2.6, 0, 11, -3.4, '#e2731f'); vb(body, 5, 1.5, 0.6, 0, 9.4, -4.8, '#c95e12'); }
+      if (L.back === 'box') { vb(body, 7.6, 7.6, 6, 0, 12.4, -5.2, '#2f9e5b'); vb(body, 7.8, 1, 6.2, 0, 15.6, -5.2, '#1d7a44'); }
+      // arms
+      const arm = side => {
+        const p = new T.Group(); p.position.set(side * 4.9 * VX, 14 * VX, 0); body.add(p);
+        const up = L.sleeve === 'none' ? skin : shirt;
+        vb(p, L.sleeve === 'none' ? 2.3 : 2.7, 3.8, L.sleeve === 'none' ? 2.4 : 2.8, 0, -1.6, 0, up);
+        const e = new T.Group(); e.position.set(0, -3.4 * VX, 0); p.add(e);
+        vb(e, 2.3, 3.1, 2.4, 0, -1.5, 0, L.sleeve === 'long' ? shirt : skin);
+        vb(e, 2.5, 1.7, 2.6, 0, -3.7, 0, shade(skin, 0.95));
+        const hand = new T.Group(); hand.position.set(0, -4.4 * VX, 0); e.add(hand);
+        return { p, e, hand };
+      };
+      const armL = arm(1), armR = arm(-1);
+      // head
+      const headG = new T.Group(); headG.position.set(0, 14.4 * VX, 0); body.add(headG);
+      vb(headG, 2.6, 1.2, 2.6, 0, 0.4, 0, shade(skin, 0.9));
+      const fm = faceMat(skin, 'neutral', false, L);
+      const head = new T.Mesh(atlasBox(8 * VX, 8 * VX, 7.4 * VX), fm);
+      head.position.set(0, 5 * VX, 0); head.castShadow = head.receiveShadow = true; headG.add(head);
+      if (L.hair !== 'hijab' && L.hair !== 'helmet' && L.hair !== 'hardhat') { vb(headG, 0.9, 1.9, 1.5, 4.3, 4.6, 0, skin); vb(headG, 0.9, 1.9, 1.5, -4.3, 4.6, 0, skin); }
+      if (L.ear) { vb(headG, 0.7, 0.7, 0.7, 4.5, 3.2, 0.3, L.ear); vb(headG, 0.7, 0.7, 0.7, -4.5, 3.2, 0.3, L.ear); }
+      const hair = (w, h, d, x, y, z, col) => vb(headG, w, h, d, x, y + 5, z, col || hc);
+      switch (L.hair) {
+        case 'neat': hair(8.6, 2, 7.9, 0, 4.4, 0); hair(8.6, 5.5, 1.3, 0, 1.6, -3.5); hair(0.8, 3.6, 6, 4.1, 2, -0.6); hair(0.8, 3.6, 6, -4.1, 2, -0.6); hair(5.6, 1.2, 0.8, 1.4, 3.3, 3.6); break;
+        case 'spiky': hair(8.6, 2.2, 7.9, 0, 4.4, 0); hair(8.6, 5, 1.3, 0, 1.8, -3.5); [[-3, 1], [-1, -1.5], [1.2, 1.4], [3, -1], [0, 2.8], [-2.2, -3], [2.4, 2.8]].forEach(([x, z], i) => hair(2, 1.6 + (i % 3) * 0.6, 2, x, 6 + (i % 3) * 0.3, z)); hair(7.6, 1.3, 0.8, 0, 3.2, 3.6); break;
+        case 'perm': hair(9.4, 3, 8.6, 0, 4.4, -0.2); [[-4.4, 2, -2], [4.4, 2, -2], [-4.4, 0, 0.5], [4.4, 0, 0.5], [-3, 2, -4], [0, 2, -4.2], [3, 2, -4], [-2, 0, -4.2], [2, 0, -4.2], [-2.5, 5.6, 1], [0.5, 5.8, -1.5], [2.8, 5.6, 1.2]].forEach(([x, y, z]) => hair(2.6, 2.6, 2.6, x, y, z)); hair(7.6, 1.6, 1, 0, 3.4, 3.6); break;
+        case 'baldSide': hair(0.9, 3, 5.2, 4.3, 0.6, -0.8); hair(0.9, 3, 5.2, -4.3, 0.6, -0.8); hair(8.4, 3, 1, 0, 0.6, -3.9); break;
+        case 'bun': hair(8.6, 2.2, 7.9, 0, 4.3, 0); hair(8.6, 6, 1.3, 0, 1.4, -3.5); hair(0.8, 4, 6, 4.1, 1.6, -0.6); hair(0.8, 4, 6, -4.1, 1.6, -0.6); hair(3.4, 3.4, 3.4, 0, 4.2, -4.8); hair(0.6, 0.6, 4, 1.4, 5, -4.8, '#c8202a'); break;
+        case 'hardhat': hair(9, 3, 8.4, 0, 5, 0, '#f2c230'); hair(10.2, 0.6, 9.6, 0, 3.6, 0.3, '#f2c230'); hair(1.2, 0.8, 8.6, 0, 6.8, 0, '#d9a81f'); hair(8.6, 1.2, 1, 0, -0.4, -3.6, '#1a1410'); break;
+        case 'helmet': hair(9.2, 4.6, 8.8, 0, 3.6, -0.3, hc); hair(9.2, 2.4, 0.6, 0, 2.6, 4.3, '#2b2b2b'); hair(9.4, 1, 9, 0, 1.1, -0.3, shade(hc, 0.75)); break;
+        case 'hijab': hair(9.2, 9.6, 8.2, 0, -0.2, -0.5, hc); hair(10, 4, 7, 0, -5.8, -0.4, hc); hair(9.4, 1.4, 1, 0, 3.9, 3.6, hc); break;
+      }
+      // carried item (in left-side hand)
+      const H = armL.hand;
+      if (L.carry === 'bag') { vb(H, 1, 4.6, 4.6, 0, -2, 0, '#e23b3b'); vb(H, 0.6, 1, 2.6, 0, 1, 0, '#8e1219'); }
+      if (L.carry === 'paper') vb(H, 0.6, 5, 3.6, 0.6, -1.4, 1, '#ecebe4');
+      if (L.carry === 'phone') vb(H, 2, 3.2, 0.5, 0, -0.6, 1.6, '#2a2a30');
+      if (L.carry === 'cane') { vb(H, 0.8, 9.4, 0.8, 0, -4.4, 0.6, '#8b6640'); vb(H, 0.8, 0.8, 2.2, 0, 0.4, 0, '#8b6640'); }
+      return { root, body, legL, legR, armL, armR, headG, head, L, skin, mood: 'neutral', blink: false, walk: 0 };
+    };
+    W.setFace = (P, mood, blink) => {
+      if (P.mood === mood && P.blink === blink) return;
+      P.mood = mood; P.blink = blink;
+      P.head.material = faceMat(P.skin, mood, blink, P.L);
+      if (P.op !== undefined && P.op < 1) W.applyOp(P, P.head);
+    };
+    const own = (P, m) => { if (m.userData.ownedBy === P) return m; const c = m.clone(); c.userData = { ownedBy: P }; return c; };
+    W.applyOp = (P, o) => {
+      const op = P.op;
+      if (Array.isArray(o.material)) o.material = o.material.map(m => own(P, m)); else o.material = own(P, o.material);
+      [].concat(o.material).forEach(m => { m.transparent = op < 1; m.opacity = op; m.depthWrite = op > 0.6; });
+      o.castShadow = op > 0.6;
+    };
+    W.fade = (P, op) => {
+      if (P.op === op) return; P.op = op;
+      P.root.traverse(o => { if (o.isMesh) W.applyOp(P, o); });
+    };
+
+    // ---------- the uncle ----------
+    const U = W.makePerson({ skin: '#e0a877', shirt: '#f6f1dc', pants: '#3f5f8a', shoe: '#2f6fd0', hc: '#5b5753' }, C.LOOKS.uncle);
+    U.root.position.set(4.15, 0, -0.55); U.root.rotation.y = -Math.PI / 2 + 0.55;
+    U.root.scale.setScalar(1.08); U.root.userData.dyn = true;
+    W.uncle = U;
+    // props held in the uncle's right hand (character-local -x side)
+    const propG = {};
+    const mk = (name, build) => { const g = new T.Group(); build(g); g.visible = false; U.armR.hand.add(g); propG[name] = g; };
+    mk('sock', g => { vb(g, 0.6, 3, 0.6, 0, 0, 0, '#9aa3a8'); vb(g, 4.4, 0.7, 4.4, 0, -1.6, 0, '#c9cfd2'); vb(g, 3.6, 3, 3.6, 0, -3.6, 0, '#8a5a32'); vb(g, 2.4, 2, 2.4, 0, -5.8, 0, '#6e4424'); });
+    mk('pitcher', g => { vb(g, 3.4, 4.4, 3.4, 0, -2.6, 0, '#c3c9cc'); vb(g, 1, 1, 1.6, 0, -0.6, 2.2, '#c3c9cc'); vb(g, 0.8, 3, 0.8, 0, -2.4, -2.2, '#9aa3a8'); });
+    mk('tin', g => { vb(g, 3.2, 3.6, 3.2, 0, -2.2, 0, '#f4e4b0'); vb(g, 3.3, 1.2, 3.3, 0, -2.2, 0, '#c8202a'); });
+    mk('can', g => { vb(g, 3.2, 4, 3.2, 0, -2.4, 0, '#2f5fa8'); vb(g, 3.3, 1.4, 3.3, 0, -2.2, 0, '#ffffff'); });
+    mk('spoon', g => { vb(g, 0.6, 5, 0.6, 0, -2.4, 0.8, '#c9cfd2'); vb(g, 1.6, 0.6, 2, 0, -5, 0.8, '#c9cfd2'); });
+    mk('kettle', g => { vb(g, 4.4, 3.8, 4.4, 0, -3, 0, '#c3c9cc'); vb(g, 3.2, 0.6, 3.2, 0, -0.9, 0, '#e2e6e8'); vb(g, 0.8, 0.8, 2.8, 0, -2.4, 3.4, '#c3c9cc'); });
+    mk('scoop', g => { vb(g, 0.6, 2.4, 0.6, 0, -0.6, 0, '#9aa3a8'); vb(g, 3.6, 1.8, 3.6, 0, -2.6, 0, '#c9cfd2'); vb(g, 1.2, 1.2, 1.2, -0.8, -1.3, 0.6, '#e4f6fd'); vb(g, 1.2, 1.2, 1.2, 0.8, -1.3, -0.4, '#e4f6fd'); });
+    W.props = propG;
+    // pour stream
+    W.stream = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 1, 6), new T.MeshStandardMaterial({ color: '#5b3a24', roughness: 0.3 }));
+    W.stream.visible = false; scene.add(W.stream);
+
+    // ---------- cup (on the counter, between uncle and customer) ----------
+    // a small kopitiam glass on a saucer; its fill mirrors the 8-bit cup frame for frame
+    const cupG = new T.Group(); scene.add(cupG); const cup = new T.Group(); cup.scale.setScalar(1.45); cupG.add(cup);
+    cyl(0.105, 0.1, 0.014, '#ffffff', 0, 0.007, 0, 24, cup); cyl(0.06, 0.06, 0.004, '#e9e4dc', 0, 0.016, 0, 20, cup);
+    const GB = 0.02, GH = 0.17, RB = 0.056, RT = 0.07;
+    const glassC = new T.Mesh(new T.CylinderGeometry(RT, RB, GH, 24, 1, true), new T.MeshStandardMaterial({ color: '#f4fbff', transparent: true, opacity: 0.32, roughness: 0.04, metalness: 0.05, side: T.DoubleSide, depthWrite: false }));
+    glassC.position.y = GB + GH / 2; cup.add(glassC);
+    const rim = new T.Mesh(new T.TorusGeometry(RT, 0.004, 6, 28), new T.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.7, roughness: 0.1 })); rim.rotation.x = Math.PI / 2; rim.position.y = GB + GH; cup.add(rim);
+    const handle = new T.Mesh(new T.TorusGeometry(0.04, 0.009, 8, 16, Math.PI * 1.2), new T.MeshStandardMaterial({ color: '#f4fbff', transparent: true, opacity: 0.55, roughness: 0.05 })); handle.position.set(RT + 0.012, GB + GH * 0.55, 0); handle.rotation.z = -Math.PI * 0.6; cup.add(handle);
+    const layerGeo = new T.CylinderGeometry(1, 1, 1, 22);
+    const layers = [];
+    for (let i = 0; i < 8; i++) { const l = new T.Mesh(layerGeo, new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25 })); l.visible = false; l.castShadow = true; cup.add(l); layers.push(l); }
+    const ice = [];
+    for (let i = 0; i < 3; i++) { const c = new T.Mesh(new T.BoxGeometry(0.032, 0.03, 0.032), new T.MeshStandardMaterial({ color: '#e6f6fd', transparent: true, opacity: 0.85, roughness: 0.05 })); c.visible = false; cup.add(c); ice.push(c); }
+    const cupSteam = [];
+    for (let i = 0; i < 6; i++) { const m = new T.Mesh(new T.BoxGeometry(0.013, 0.013, 0.013), new T.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); m.userData.t = i / 6; cup.add(m); cupSteam.push(m); }
+    cupG.position.set(CX + 0.05, CTOP, -0.55); cupG.userData.dyn = true;
+    Object.assign(W, { cup: cupG, cupInner: cup, layers, ice, cupSteam, cupGeom: { GB, GH, RB, RT }, cupKey: '', CX, CTOP });
+
+    // ---------- diners ----------
+    W.diners = []; W.tableGroups = {};
+    let di = 0;
+    TABLES.forEach((t, ti) => (t.diners || []).forEach((k, ai) => {
+      const a = k * Math.PI / 2 + 0.5 + ti * 0.3;
+      if (W.lite && (ti + ai) % 2) return;
+      const c = C.CUSTS[(di * 7 + 3) % C.CUSTS.length], P = W.makePerson(c, C.LOOKS[c.type]);
+      const x = t.x + Math.sin(a) * 0.74, z = t.z + Math.cos(a) * 0.74;
+      P.root.position.set(x, t.seat === 'chair' ? -0.0 : -0.03, z);
+      P.root.rotation.y = a + Math.PI;
+      P.legL.rotation.x = P.legR.rotation.x = -1.45;
+      P.armL.p.rotation.x = P.armR.p.rotation.x = -0.9;
+      P.seed = di * 13; P.ci = c; di++;
+      // only diners near the stall stay fully animated; the rest are baked into the static scene
+      P.anim = Math.hypot(t.x - 0.5, t.z - 1.6) < (W.lite ? 4.5 : 7.5);
+      P.ti = ti; (W.tableGroups[ti] = W.tableGroups[ti] || { ti, x: t.x, z: t.z, diners: [] }).diners.push(P);
+      if (P.anim) P.root.userData.dyn = true;
+      W.diners.push(P);
+    }));
+    // a few standing browsers near the chicken rice stall
+    [[-2.6, -1.5, 1], [-1.6, -1.4, 8], [-5.6, -1.6, 5], [-8.6, -1.4, 2], [-11.9, -1.5, 6], [-14.6, -1.4, 9], [-18.4, -1.5, 0]].forEach(([x, z, i]) => { const c = C.CUSTS[i], P = W.makePerson(c, C.LOOKS[c.type]); P.root.position.set(x, 0, z); P.root.rotation.y = Math.PI * 0.92; P.seed = 99 + i; P.stand = true; W.diners.push(P); });
+
+    // ---------- steam particles ----------
+    const steamM = new T.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, roughness: 1, depthWrite: false });
+    for (let i = 0; i < 26; i++) { const m = new T.Mesh(bgeo(0.06, 0.06, 0.06), steamM.clone()); m.userData.src = i % W.steamSrc.length; m.userData.t = Math.random(); scene.add(m); W.steam.push(m); }
+
+    // ---------- tilt-shift post ----------
+    W.makePost = (w, h) => {
+      if (W.post) { W.post.a.setSize(w, h); W.post.b.setSize(w, h);       W.post.uH.res.value.set(w, h); W.post.uV.res.value.set(w, h); W.post.uV.aspect.value = w / h; return; }
+      const opt = { type: T.HalfFloatType, samples: W.lite ? 0 : 4 };
+      const a = new T.WebGLRenderTarget(w, h, opt), b = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType });
+      const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+      const blur = dir => `uniform sampler2D tDiffuse; uniform vec2 res; uniform float focus; uniform float band; uniform float amount; varying vec2 vUv;
+        float tilt(){ float d = abs(vUv.y - focus); return smoothstep(band, band + 0.32, d); }
+        vec3 blurred(){ float r = tilt() * amount; vec2 st = ${dir} * r / res; vec3 c = texture2D(tDiffuse, vUv).rgb * 0.2270270270;
+          c += texture2D(tDiffuse, vUv + st * 1.3846153846).rgb * 0.3162162162; c += texture2D(tDiffuse, vUv - st * 1.3846153846).rgb * 0.3162162162;
+          c += texture2D(tDiffuse, vUv + st * 3.2307692308).rgb * 0.0702702703; c += texture2D(tDiffuse, vUv - st * 3.2307692308).rgb * 0.0702702703; return c; }`;
+      const uH = { tDiffuse: { value: a.texture }, res: { value: new T.Vector2(w, h) }, focus: { value: 0.45 }, band: { value: 0.26 }, amount: { value: 1.6 } };
+      const uV = { tDiffuse: { value: b.texture }, res: { value: new T.Vector2(w, h) }, focus: { value: 0.45 }, band: { value: 0.26 }, amount: { value: 1.6 }, exposure: { value: 1.0 }, sunUv: { value: new T.Vector2(-1, -1) }, sunAmt: { value: 0 }, aspect: { value: w / h }, warm: { value: 1 } };
+      const mH = new T.ShaderMaterial({ uniforms: uH, vertexShader: vs, fragmentShader: blur('vec2(1.0, 0.0)') + ' void main(){ gl_FragColor = vec4(blurred(), 1.0); }', depthTest: false, depthWrite: false });
+      const mV = new T.ShaderMaterial({ uniforms: uV, vertexShader: vs, depthTest: false, depthWrite: false, fragmentShader: blur('vec2(0.0, 1.0)') + `
+        uniform float exposure; uniform vec2 sunUv; uniform float sunAmt; uniform float aspect; uniform float warm;
+        vec3 aces(vec3 x){ x *= exposure * 0.82; return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+        void main(){
+          vec3 c = aces(blurred());
+          float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, 1.16);
+          c = mix(c * mix(vec3(0.98, 0.98, 1.02), vec3(0.9, 0.86, 1.06), warm), c * mix(vec3(1.01, 1.0, 0.98), vec3(1.07, 0.98, 0.87), warm), smoothstep(0.03, 0.62, l));
+          c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+          vec2 sd = (vUv - sunUv) * vec2(aspect, 1.0); float sg = exp(-length(sd) * 1.5) * sunAmt;
+          c = 1.0 - (1.0 - c) * (1.0 - vec3(1.0, 0.62, 0.3) * sg * 0.38);
+          vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * 0.62;
+          c = mix(c, c * vec3(1.04, 0.9, 0.8), dot(q, q) * warm);
+          c += vec3(0.035, 0.015, 0.0) * (1.0 - vUv.y) * warm;
+          gl_FragColor = vec4(c, 1.0);
+        }` });
+      const qs = new T.Scene(), qc = new T.Camera(), quad = new T.Mesh(new T.PlaneGeometry(2, 2), mH); quad.frustumCulled = false; qs.add(quad);
+      W.post = { a, b, mH, mV, uH, uV, qs, qc, quad };
+    };
+
+    // ---------- camera framing ----------
+    W.home = portrait => portrait ? { yaw: -0.32, pitch: 0.8, dist: 16.3, tx: 2.4, ty: 0.2, tz: 0.6 } : { yaw: -0.48, pitch: 0.69, dist: 16.8, tx: 1.6, ty: 0.0, tz: 0.7 };
+    W.frame = (portrait, w, h) => {
+      cam.fov = portrait ? 34 : 30; cam.aspect = w / h; cam.updateProjectionMatrix();
+      if (W.homeFor !== portrait) { W.homeFor = portrait; W.goal = W.home(portrait); W.view = Object.assign({}, W.goal); }
+    };
+    // ----- orbit / zoom / pan input on the canvas -----
+    const LIM = { pMin: 0.1, pMax: 1.45, dMin: 5, dMax: 48 };
+    W.clampGoal = () => { const g = W.goal; g.pitch = Math.max(LIM.pMin, Math.min(LIM.pMax, g.pitch)); g.dist = Math.max(LIM.dMin, Math.min(LIM.dMax, g.dist)); g.tx = Math.max(-20, Math.min(6, g.tx)); g.tz = Math.max(-3.2, Math.min(17, g.tz)); };
+    W.pan = (dx, dy) => { const g = W.goal, s = g.dist * 0.0016, cy = Math.cos(g.yaw), sy = Math.sin(g.yaw); g.tx += (-dx * cy - dy * sy) * s; g.tz += (dx * sy - dy * cy) * s; W.clampGoal(); };
+    cv.style.touchAction = 'none'; cv.style.cursor = 'grab';
+    const pts = new Map();
+    let pinch = null;
+    const two = () => { const a = [...pts.values()]; return { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; };
+    cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); if (pts.size === 2) pinch = two(); cv.style.cursor = 'grabbing'; e.preventDefault(); });
+    cv.addEventListener('pointermove', e => {
+      const p = pts.get(e.pointerId); if (!p) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      if (pts.size === 1) {
+        if (p.b === 2 || p.b === 1 || e.shiftKey) W.pan(dx, dy);
+        else { W.goal.yaw -= dx * 0.008; W.goal.pitch += dy * 0.006; W.clampGoal(); }
+      } else if (pts.size === 2 && pinch) {
+        const n = two(); if (n.d > 10 && pinch.d > 10) W.goal.dist *= pinch.d / n.d; W.pan(n.x - pinch.x, n.y - pinch.y); pinch = n; W.clampGoal();
+      }
+    });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) cv.style.cursor = 'grab'; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('wheel', e => { e.preventDefault(); W.goal.dist *= Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0022); W.clampGoal(); }, { passive: false });
+    // ----- bake every static, untextured mesh into a few vertex-coloured meshes (keeps draw calls low) -----
+    W.stream.userData.dyn = true;
+    (() => {
+      scene.updateMatrixWorld(true);
+      const isDyn = o => { for (let p = o; p; p = p.parent) if (p.userData && p.userData.dyn) return true; return false; };
+      const buckets = new Map(), victims = [];
+      scene.traverse(o => {
+        if (!o.isMesh || Array.isArray(o.material) || isDyn(o)) return;
+        const m = o.material, g = o.geometry;
+        if (!m.isMeshStandardMaterial || m.map || m.transparent || m.emissive.getHex() !== 0 || !g.index || !g.attributes.normal) return;
+        const key = m.roughness.toFixed(2) + '|' + m.metalness.toFixed(2) + '|' + (o.castShadow ? 1 : 0);
+        let b = buckets.get(key); if (!b) { b = { m, cast: o.castShadow, list: [] }; buckets.set(key, b); }
+        b.list.push(o); victims.push(o);
+      });
+      const v = new T.Vector3(), nm = new T.Matrix3();
+      buckets.forEach(b => {
+        let nv = 0, ni = 0; b.list.forEach(o => { nv += o.geometry.attributes.position.count; ni += o.geometry.index.count; });
+        const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = new Uint32Array(ni);
+        let vo = 0, io = 0;
+        b.list.forEach(o => {
+          const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, I = g.index, c = o.material.color;
+          nm.getNormalMatrix(o.matrixWorld);
+          for (let i = 0; i < P.count; i++) {
+            const j = (vo + i) * 3;
+            v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); pos[j] = v.x; pos[j + 1] = v.y; pos[j + 2] = v.z;
+            v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor[j] = v.x; nor[j + 1] = v.y; nor[j + 2] = v.z;
+            col[j] = c.r; col[j + 1] = c.g; col[j + 2] = c.b;
+          }
+          for (let i = 0; i < I.count; i++) idx[io + i] = I.getX(i) + vo;
+          vo += P.count; io += I.count;
+        });
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
+        geo.setIndex(new T.BufferAttribute(idx, 1)); geo.computeBoundingSphere();
+        const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: b.m.roughness, metalness: b.m.metalness }));
+        mesh.castShadow = b.cast; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; scene.add(mesh);
+      });
+      victims.forEach(o => o.parent && o.parent.remove(o));
+    })();
+    if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Pixelify Sans"').then(() => W.redraw.forEach(f => f())).catch(() => {});
+    W.last = performance.now();
+    W.raf = requestAnimationFrame(this.loop3D);
+  }
+
+  // ---------- 8-bit cup: a 40x48 pixel canvas animating each pour ----------
+  cupRef = el => { this.cupCv = el; };
+  static TOOLS = {
+    kopi: { c: '#8a5a32', rim: '#c9cfd2' }, teh: { c: '#c3c9cc', rim: '#9aa3a8' }, susu: { c: '#f4e4b0', rim: '#c8202a' },
+    c: { c: '#2f5fa8', rim: '#ffffff' }, gula: { c: '#c9cfd2', rim: '#9aa3a8', spoon: true }, air: { c: '#c3c9cc', rim: '#e2e6e8' },
+    ais: { c: '#c9cfd2', rim: '#9aa3a8', spoon: true }, milo: { c: '#c9cfd2', rim: '#9aa3a8', spoon: true },
+  };
+  cupLoop = now => {
+    if (this.cupDead) return;
+    this.cupRaf = requestAnimationFrame(this.cupLoop);
+    const cv = this.cupCv; if (!cv || !cv.getContext) return;
+    const C = Component, s = this.state, cur = s.cur || [];
+    const A = this.cupA || (this.cupA = { layers: [], parts: [], pour: null, x: 0, mode: 'make', last: now, t: 0, prev: [], steamT: 0 });
+    const dt = Math.min(0.2, Math.max(0, (now - A.last) / 1000)); A.last = now; A.t += dt;
+    const ingOf = id => C.ING.find(i => i.id === id) || { color: '#ffffff' };
+
+    // ----- follow the game state -----
+    if (s.cupPhase === 'serve' && A.mode === 'make' && A.layers.length) { A.mode = 'serve'; A.mt = 0; A.good = s.cMood !== 'angry'; for (let i = 0; i < 10; i++) A.parts.push({ k: 'spark', x: 20 + (Math.random() - 0.5) * 22, y: 22 + (Math.random() - 0.5) * 20, vx: (Math.random() - 0.5) * 30, vy: -20 - Math.random() * 30, life: 0.7 }); }
+    if (s.cupPhase === 'dump' && A.mode === 'make') { A.mode = 'drain'; A.mt = 0; }
+    if (A.mode === 'make' || A.mode === 'enter') {
+      const same = A.prev.length <= cur.length && A.prev.every((v, i) => cur[i] === v);
+      if (same && cur.length > A.prev.length) {
+        cur.slice(A.prev.length).forEach(id => {
+          A.layers.push({ id, color: ingOf(id).color, h: 0 });
+          A.pour = { id, t: 0, color: ingOf(id).color };
+          const surf = this.cupSurface(A);
+          if (id === 'ais') for (let i = 0; i < 3; i++) A.parts.push({ k: 'ice', x: 15 + i * 4 + Math.random() * 2, y: -4 - i * 5, vx: 0, vy: 10, life: 9, rest: 0 });
+          if (id === 'gula') for (let i = 0; i < 14; i++) A.parts.push({ k: 'grain', c: '#ffffff', x: 18 + Math.random() * 5, y: 6 - Math.random() * 10, vx: (Math.random() - 0.5) * 4, vy: 15, life: 1.4 });
+          if (id === 'milo') for (let i = 0; i < 18; i++) A.parts.push({ k: 'grain', c: i % 3 ? '#5b3a24' : '#7a4f33', x: 17 + Math.random() * 7, y: 6 - Math.random() * 10, vx: (Math.random() - 0.5) * 5, vy: 14, life: 1.4 });
+          for (let i = 0; i < 5; i++) A.parts.push({ k: 'drop', c: ingOf(id).color, x: 20, y: surf, vx: (Math.random() - 0.5) * 40, vy: -25 - Math.random() * 25, life: 0.45, delay: 0.12 });
+        });
+      } else if (!same || cur.length < A.prev.length) {
+        if (!cur.length && A.layers.length && A.mode === 'make') { A.mode = 'drain'; A.mt = 0; }
+      }
+    }
+    A.prev = cur.slice();
+    if ((A.mode === 'serve' || A.mode === 'drain') && s.cupPhase === 'make' && !cur.length && A.mt > 0.45) { A.mode = 'enter'; A.mt = 0; A.layers = []; A.parts = A.parts.filter(p => p.k === 'spark'); A.pour = null; A.x = -46; }
+    A.mt = (A.mt || 0) + dt;
+
+    // ----- animate -----
+    // a finished drink fills the glass to about 4/5: split that height across the order's ingredients
+    if (A.mode !== 'drain') {
+      const ord = s.orders[s.front], n = Math.max(1, ord ? ord.drink.r.length : 3), per = 23 / n;
+      const scale = Math.min(1, 29 / Math.max(1, per * A.layers.length));
+      A.layers.forEach(l => { const tgt = per * scale, rate = A.pour && A.pour.id === l.id ? per / 0.36 : 40; l.h = l.h < tgt ? Math.min(tgt, l.h + dt * rate) : Math.max(tgt, l.h - dt * 40); });
+    }
+    if (A.pour) { A.pour.t += dt; if (A.pour.t > 0.42) A.pour = null; }
+    if (A.mode === 'serve') A.x = Math.min(60, A.x + dt * 150 * Math.min(1, A.mt * 3));
+    else if (A.mode === 'enter') { A.x = Math.min(0, A.x + dt * 160); if (A.x >= 0) A.mode = 'make'; }
+    else if (A.mode === 'drain') { A.layers.forEach(l => { l.h = Math.max(0, l.h - dt * 40); }); A.layers = A.layers.filter(l => l.h > 0.05); if (Math.random() < 0.4) A.parts.push({ k: 'drop', c: '#7fb6cc', x: 14 + Math.random() * 12, y: 43, vx: (Math.random() - 0.5) * 10, vy: 5, life: 0.4 }); }
+    else A.x = 0;
+    const surf = this.cupSurface(A);
+    A.parts.forEach(p => {
+      if (p.delay > 0) { p.delay -= dt; return; }
+      p.life -= dt;
+      if (p.k === 'ice') {
+        if (!p.rest) { p.vy += 140 * dt; p.y += p.vy * dt; if (p.y >= surf - 2) { p.y = surf - 2; p.rest = 1; } }
+        else p.y = surf - 2 + Math.round(Math.sin(A.t * 3 + p.x) * 0.6);
+      } else { p.vy += (p.k === 'spark' ? 20 : 120) * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'grain' && p.y >= surf) p.life = 0; }
+    });
+    A.parts = A.parts.filter(p => p.life > 0 && p.y < 60);
+    // steam over a hot drink
+    const iced = A.layers.some(l => l.id === 'ais');
+    if (A.mode === 'make' && A.layers.length && !iced && !A.pour) {
+      A.steamT -= dt;
+      if (A.steamT <= 0) { A.steamT = 0.18; A.parts.push({ k: 'steam', x: 15 + Math.random() * 10, y: surf - 2, vx: 0, vy: -9, life: 1.3, ph: Math.random() * 6 }); }
+    }
+    A.parts.forEach(p => { if (p.k === 'steam') { p.x += Math.sin(A.t * 4 + p.ph) * 4 * dt; } });
+
+    // ----- draw -----
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, 40, 48);
+    const px = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w || 1, h || 1); };
+    const shake = s.cMood === 'angry' && A.mode === 'serve' && A.mt < 0.35 ? Math.round(Math.sin(A.mt * 70) * 2) : 0;
+    const ox = Math.round(A.x) + shake;
+    const xl = y => 11 + Math.round((y - 12) * 2 / 29), xr = y => 28 - Math.round((y - 12) * 2 / 29);
+    // saucer + shadow
+    px('rgba(60,30,30,.18)', 6 + ox, 46, 28, 1);
+    px('#c9c3c6', 5 + ox, 45, 30, 1); px('#f4f1ee', 6 + ox, 44, 28, 1); px('#ffffff', 9 + ox, 43, 22, 1);
+    // liquid layers from the bottom
+    let y = 41, cum = 0;
+    A.layers.forEach((l, li) => {
+      const y0 = Math.round(cum); cum += l.h; const hh = Math.round(cum) - y0;
+      for (let r = 0; r < hh; r++) {
+        const yy = y - r, a = xl(yy) + 1 + ox, b = xr(yy) + ox;
+        if (l.id === 'gula') { px('#f6f1e4', a, yy, b - a); for (let x = a; x < b; x++) if ((x + yy) % 3 === 0) px('#ffffff', x, yy); }
+        else if (l.id === 'ais') { px('#cfe9f5', a, yy, b - a); }
+        else if (l.id === 'air') { px('#d6eaf0', a, yy, b - a); }
+        else px(l.color, a, yy, b - a);
+        // dither into the layer below for a blended look
+        if (r === 0 && li > 0) { const below = A.layers[li - 1]; for (let x = a; x < b; x++) if ((x + yy) % 2) px(below.id === 'ais' ? '#cfe9f5' : below.color, x, yy); }
+      }
+      y -= hh;
+    });
+    // surface highlight
+    if (A.layers.length) { const a = xl(y + 1) + 2 + ox, b = xr(y + 1) - 1 + ox; px('rgba(255,255,255,.55)', a, y + 1, Math.max(0, b - a)); }
+    // glass: back tint above liquid, outline, rim, highlight, handle
+    for (let yy = 13; yy <= y; yy++) px('rgba(225,242,250,.55)', xl(yy) + 1 + ox, yy, xr(yy) - xl(yy) - 1);
+    for (let yy = 12; yy <= 42; yy++) { px('#2d2a26', xl(yy) + ox, yy); px('#2d2a26', xr(yy) + ox, yy); }
+    px('#2d2a26', xl(42) + ox, 42, xr(42) - xl(42) + 1);
+    px('#dfe7ea', 10 + ox, 11, 20, 1); px('#2d2a26', 10 + ox, 10, 20, 1);
+    for (let yy = 15; yy <= 38; yy += 1) if (yy % 4 !== 0) px('rgba(255,255,255,.85)', xl(yy) + 2 + ox, yy);
+    px('#2d2a26', 29 + ox, 17, 4, 1); px('#2d2a26', 32 + ox, 18, 1, 11); px('#2d2a26', 29 + ox, 29, 4, 1); px('#dfe7ea', 30 + ox, 18, 2, 11);
+    // pouring tool + stream
+    if (A.pour && (A.mode === 'make' || A.mode === 'enter')) {
+      const T = C.TOOLS[A.pour.id] || C.TOOLS.kopi, tip = A.pour.t < 0.06 ? 1 : 0;
+      if (T.spoon) { px('#9aa3a8', 26, 0 + tip, 1, 6); px(T.c, 21, 5 + tip, 6, 2); px('#2d2a26', 21, 7 + tip, 6, 1); }
+      else { px('#2d2a26', 22, 0, 9, 7); px(T.c, 23, 1, 7, 5); px(T.rim, 23, 1, 7, 1); px('#2d2a26', 19, 5, 4, 2); px(T.c, 20, 5, 2, 1); }
+      const liquid = !['gula', 'milo', 'ais'].includes(A.pour.id);
+      if (liquid && A.pour.t > 0.04 && A.pour.t < 0.38) {
+        const sc = A.pour.id === 'air' ? '#bfe0ec' : A.pour.color;
+        for (let yy = 7; yy < surf; yy++) { const w = (yy + Math.floor(A.t * 30)) % 5 === 0 ? 3 : 2; px(sc, 19 + (w === 3 ? -1 : 0) + ox, yy, w, 1); }
+        px('rgba(255,255,255,.6)', 20 + ox, 9 + Math.floor(A.t * 40) % Math.max(1, surf - 10), 1, 2);
+      }
+    }
+    // particles
+    A.parts.forEach(p => {
+      if (p.delay > 0) return;
+      if (p.k === 'ice') { const x = Math.round(p.x) + ox, yy = Math.round(p.y); px('#7fb6cc', x - 1, yy - 1, 4, 4); px('#ecf8fd', x, yy, 2, 2); px('#ffffff', x, yy, 1, 1); }
+      else if (p.k === 'grain') px(p.c, p.x + ox, p.y);
+      else if (p.k === 'drop') px(p.c, p.x + ox, p.y, 1, 1);
+      else if (p.k === 'spark') { g.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); px(A.good ? '#ffd23f' : '#d8392b', p.x, p.y); px(A.good ? '#fff6c8' : '#ff8a6b', p.x + 1, p.y); g.globalAlpha = 1; }
+      else if (p.k === 'steam') { g.globalAlpha = p.life > 0.8 ? 0.7 : p.life > 0.4 ? 0.45 : 0.2; px('#ffffff', p.x + ox, p.y, p.life > 0.6 ? 2 : 1, 1); g.globalAlpha = 1; }
+    });
+    // served stamp
+    if (A.mode === 'serve' && A.mt < 0.6) { g.globalAlpha = 1 - A.mt / 0.6; const c = A.good ? '#3f9e6b' : '#d8392b'; if (A.good) { px(c, 13, 26, 2, 2); px(c, 15, 28, 2, 2); px(c, 17, 30, 2, 2); px(c, 19, 28, 2, 2); px(c, 21, 26, 2, 2); px(c, 23, 24, 2, 2); px(c, 25, 22, 2, 2); } else { for (let i = 0; i < 9; i++) { px(c, 15 + i, 22 + i, 2, 2); px(c, 23 - i, 22 + i, 2, 2); } } g.globalAlpha = 1; }
+  };
+  cupSurface(A) { return 41 - Math.round(A.layers.reduce((a, l) => a + l.h, 0)); }
+  cardRef = el => { this.cardEl = el; };
+  chatRef(i) { this.chatRefs = this.chatRefs || []; this.chatEls = this.chatEls || []; return this.chatRefs[i] || (this.chatRefs[i] = el => { this.chatEls[i] = el; }); }
+  uRef = el => { this.uEl = el; };
+  qRef(i) { this.qRefs = this.qRefs || []; this.qEls = this.qEls || []; return this.qRefs[i] || (this.qRefs[i] = el => { this.qEls[i] = el; }); }
+  sceneSize() { const s = this.state; return s.portrait ? [720, Math.max(400, (s.stageH || 1260) - 480 + 24)] : [s.stageW || 1280, s.stageH || 720]; }
+  cardPos(ca) {
+    const s = this.state, [sw, sh] = this.sceneSize(), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    return s.portrait ? { x: cl(ca.x, 236, sw - 236), y: cl(ca.y, 260, sh - 8) } : { x: cl(ca.x - 34, 340, sw - 20), y: cl(ca.y + 10, 110, sh - (s.compact ? 150 : 200)) };
+  }
+  uPos(ua) { const [sw, sh] = this.sceneSize(), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v)); return { x: cl(ua.x, 120, sw - 120), y: cl(ua.y, 90, sh - 10) }; }
+  cam(cmd, e) {
+    if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+    const W = this.w3; if (!W || !W.goal) return;
+    const g = W.goal;
+    if (cmd === 'left') g.yaw += Math.PI / 4;
+    if (cmd === 'right') g.yaw -= Math.PI / 4;
+    if (cmd === 'in') g.dist *= 0.8;
+    if (cmd === 'out') g.dist *= 1.25;
+    if (cmd === 'up') g.pitch += 0.12;
+    if (cmd === 'down') g.pitch -= 0.12;
+    if (cmd === 'reset') { const h = W.home(!!this.state.portrait); const turns = Math.round((g.yaw - h.yaw) / (2 * Math.PI)); Object.assign(g, h); g.yaw += turns * 2 * Math.PI; }
+    W.clampGoal();
+  }
+  camKey(k, e) {
+    const bound = Object.values(this.state.keys || {});
+    const map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', '=': 'in', '+': 'in', '-': 'out', '_': 'out', '0': 'reset' };
+    const cmd = map[k]; if (!cmd || bound.includes(k)) return false;
+    if (e) e.preventDefault(); this.cam(cmd); return true;
+  }
+  slotPos(slot) { return slot <= 0 ? [2.15, -0.55] : [2.15 - 0.5 - slot * 0.62, -0.55 + slot * 0.5]; }
+
+  loop3D = now => {
+    const W = this.w3; if (!W || W.dead) return;
+    W.raf = requestAnimationFrame(this.loop3D);
+    const T = W.T, s = this.state, C = Component;
+    const dt = Math.min(0.1, Math.max(0, (now - W.last) / 1000)); W.last = now; W.t += dt;
+    const k = 1 - Math.exp(-dt * 8);
+
+    // size + camera
+    const portrait = !!s.portrait, cw = portrait ? 720 : (s.stageW || 1280), chh = portrait ? Math.max(400, (s.stageH || 1260) - 480 + 24) : (s.stageH || 720);
+    // dynamic resolution: drop pixel ratio if frames run slow, raise it back when there is headroom
+    W.ft.push(dt); W.prCool = Math.max(0, (W.prCool || 0) - dt);
+    if (W.ft.length >= 90) {
+      const avg = W.ft.reduce((a, b) => a + b, 0) / W.ft.length; W.ft = [];
+      W.slow = avg > 1 / 26 ? (W.slow || 0) + 1 : 0; W.fast = avg < 1 / 52 ? (W.fast || 0) + 1 : 0;
+      if (!W.prCool && W.slow >= 2 && W.prScale > 0.6) { W.prScale = Math.max(0.6, +(W.prScale - 0.15).toFixed(2)); W.prCool = 6; W.slow = 0; }
+      else if (!W.prCool && W.fast >= 4 && W.prScale < 1) { W.prScale = Math.min(1, +(W.prScale + 0.15).toFixed(2)); W.prCool = 10; W.fast = 0; }
+    }
+    const pr = Math.max(0.5, Math.min(W.lite ? 1.25 : 1.75, (s.scale || 1) * (window.devicePixelRatio || 1)) * W.prScale);
+    const post = (this.props.tiltShift ?? true) !== false;
+    const sig = cw + 'x' + chh + '@' + pr.toFixed(3) + (portrait ? 'p' : 'l') + post;
+    if (sig !== W.sig) {
+      W.sig = sig; W.r.setPixelRatio(pr); W.r.setSize(cw, chh, false);
+      W.frame(portrait, cw, chh);
+      if (post) W.makePost(Math.round(cw * pr), Math.round(chh * pr));
+    }
+    {
+      const v = W.view, g = W.goal, kk = 1 - Math.exp(-dt * 10);
+      let dy = g.yaw - v.yaw; v.yaw += dy * kk;
+      ['pitch', 'dist', 'tx', 'ty', 'tz'].forEach(n => { v[n] += (g[n] - v[n]) * kk; });
+      const cp = Math.cos(v.pitch);
+      W.cam.position.set(v.tx + v.dist * cp * Math.sin(v.yaw), v.ty + v.dist * Math.sin(v.pitch), v.tz + v.dist * cp * Math.cos(v.yaw));
+      const lift = Math.max(0, 0.42 - v.pitch) * v.dist * 0.9; W.cam.lookAt(v.tx, v.ty + lift, v.tz);
+      const cz = W.cam.position.z, cx = W.cam.position.x;
+      W.showBack = W.showBack === false ? cz > -2.6 : cz > -3.8; W.showRight = W.showRight === false ? cx < 5.8 : cx < 7.0;
+      const showBack = W.showBack, showRight = W.showRight;
+      // haze follows the camera so zooming out doesn't fog the shop
+      if (W.scene.fog) { W.scene.fog.near = v.dist + 60; W.scene.fog.far = v.dist + 380; }
+      // HDB blocks standing between the camera and the shop step aside (dollhouse cut-away)
+      { const dx = W.cam.position.x - v.tx, dz = W.cam.position.z - v.tz, L2 = dx * dx + dz * dz || 1;
+        W.blocks.forEach(Bk => { const bx = Bk.x - v.tx, bz = Bk.z - v.tz, t = (bx * dx + bz * dz) / L2; let hide = false; if (t > 0.05 && t < 1.4) hide = Math.hypot(bx - dx * t, bz - dz * t) < Bk.r; Bk.g.visible = !hide; }); }
+      W.wallBack.forEach(m => { m.visible = showBack; }); W.wallRight.forEach(m => { m.visible = showRight; });
+    }
+    W.fans.forEach((g, i) => { g.rotation.y += dt * (4 + i); });
+    if (W.flyerWheel) W.flyerWheel.rotation.z += dt * 0.025;
+    // ----- light cycle: daylight -> golden hour -> daylight -----
+    {
+      const mode = this.props.lightCycle || 'cycle', per = Math.max(20, +(this.props.cycleSeconds ?? 90) || 90);
+      let gk = mode === 'day' ? 0 : mode === 'golden' ? 1 : 0.5 - 0.5 * Math.cos(W.t * 2 * Math.PI / per);
+      gk = gk * gk * (3 - 2 * gk);
+      if (W.gk === undefined || Math.abs(gk - W.gk) > 0.002) { W.gk = gk; W.applyLight(gk); }
+    }
+    W.bulbs.forEach((b, i) => { b.material.emissiveIntensity = (1.4 + W.gk * 1.6) + Math.sin(W.t * 7 + i * 2) * 0.12; });
+
+    const walkAnim = (P, moving, speed) => {
+      P.walk = moving ? P.walk + dt * speed : P.walk * 0.85;
+      const sw = moving ? Math.sin(P.walk) * 0.6 : 0;
+      P.legL.rotation.x = sw; P.legR.rotation.x = -sw;
+      return sw;
+    };
+
+    // ---------- the queue ----------
+    const playing = s.phase === 'playing' || s.phase === 'paused';
+    const showQ = playing || s.phase === 'over';
+    const live = new Set();
+    s.orders.forEach((o, idx) => {
+      const slot = idx - s.front;
+      if (slot < -1 || slot > 6) return;
+      let P = W.cust.get(o.id);
+      if (!P) {
+        P = W.makePerson(o.cust, C.LOOKS[o.cust.type]);
+        const [x, z] = this.slotPos(Math.max(slot, 0) + 1.5);
+        P.root.position.set(x - 0.6, 0, z + 0.6); P.op = 1; W.fade(P, 0); P.opT = 0;
+        W.cust.set(o.id, P);
+      }
+      live.add(o.id);
+      const mood = this.custMood(slot), blink = ((s.frame || 0) + o.id * 11) % 37 === 0;
+      W.setFace(P, mood, blink);
+      let [tx, tz] = this.slotPos(Math.max(0, slot)), vis = showQ && slot < 6 ? 1 : 0;
+      if (slot < 0) { tx = -0.4; tz = 3.0; vis = 0; }
+      const dx = tx - P.root.position.x, dz = tz - P.root.position.z, dist = Math.hypot(dx, dz);
+      const step = Math.min(dist, dt * 2.6);
+      if (dist > 0.01) { P.root.position.x += dx / dist * step; P.root.position.z += dz / dist * step; }
+      const moving = dist > 0.03;
+      P.opT = (P.opT ?? 0) + (vis - (P.opT ?? 0)) * k * (slot < 0 ? 0.6 : 1.4);
+      W.fade(P, Math.round(P.opT * 20) / 20);
+      P.root.visible = P.opT > 0.04;
+      const face = moving ? Math.atan2(dx, dz) : (slot === 0 ? Math.PI / 2 - 0.8 : Math.PI / 2 - 0.95);
+      let dr = face - P.root.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); P.root.rotation.y += dr * Math.min(1, k * 1.6);
+      const sw = walkAnim(P, moving, 11);
+      // arm poses by mood
+      let la = -sw * 0.8, ra = sw * 0.8, lz = 0, rz = 0, re = 0;
+      if (!moving) {
+        if (mood === 'angry') { ra = -2.7; re = -0.3; rz = 0.2; }
+        else if (mood === 'happy') { ra = -1.9; re = -0.9; }
+        else if (mood === 'impatient') { lz = 0.55; rz = -0.55; la = 0.1; ra = 0.1; }
+        else { la = -0.1; ra = slot === 0 ? -0.5 : -0.1; }
+      }
+      P.armL.p.rotation.x += (la - P.armL.p.rotation.x) * k * 1.5; P.armR.p.rotation.x += (ra - P.armR.p.rotation.x) * k * 1.5;
+      P.armL.p.rotation.z += (lz - P.armL.p.rotation.z) * k * 1.5; P.armR.p.rotation.z += (rz - P.armR.p.rotation.z) * k * 1.5;
+      P.armR.e.rotation.x += (re - P.armR.e.rotation.x) * k * 1.5;
+      const bob = moving ? Math.abs(Math.sin(P.walk)) * 0.035 : Math.max(0, Math.sin(W.t * 2.4 + o.id)) * 0.012;
+      P.body.position.y = bob;
+      P.body.position.x = slot === 0 && mood === 'angry' && !moving ? Math.sin(W.t * 55) * 0.025 : 0;
+      P.headG.rotation.z = mood === 'impatient' && !moving ? Math.sin(W.t * 3) * 0.06 : 0;
+      P.slot = slot; P.mood = mood;
+    });
+    W.cust.forEach((P, id) => { if (!live.has(id)) { W.scene.remove(P.root); W.cust.delete(id); } });
+
+    // ---------- diners ----------
+    W.diners.forEach(P => {
+      const ph = (W.t * 0.35 + P.seed * 0.17) % 1, blink = (Math.floor(W.t * 10) + P.seed) % 41 === 0;
+      const happy = (Math.floor(W.t / 3) + P.seed) % 6 === 0;
+      W.setFace(P, P.talking ? (Math.floor(W.t * 7 + P.seed) % 2 ? 'happy' : 'neutral') : happy ? 'happy' : 'neutral', blink && !P.talking);
+      if (P.anim && !P.stand && P.listen) { const d = P.listen.root.position, yaw = Math.atan2(d.x - P.root.position.x, d.z - P.root.position.z) - P.root.rotation.y; P.headG.rotation.y = Math.atan2(Math.sin(yaw), Math.cos(yaw)) * 0.5; }
+      if (P.stand) { P.headG.rotation.y = Math.sin(W.t * 0.7 + P.seed) * 0.3; return; }
+      if (!P.anim) return;
+      const sip = ph < 0.18 ? Math.sin(ph / 0.18 * Math.PI) : 0;
+      P.armR.p.rotation.x = -0.9 - sip * 1.0; P.armR.e.rotation.x = -sip * 1.2;
+      P.headG.rotation.x = Math.sin(W.t * 1.3 + P.seed) * 0.05 - sip * 0.15;
+      if (!P.listen) P.headG.rotation.y = Math.sin(W.t * 0.5 + P.seed) * 0.25;
+    });
+
+    // ---------- table chatter (speech bubbles over seated diners) ----------
+    {
+      if (!W.chatTables) W.chatTables = Object.values(W.tableGroups || {});
+      W.chatSlots = W.chatSlots || [null, null, null]; W.chatCd = W.chatCd || {}; W.chatUsed = W.chatUsed || [];
+      W.chatT = (W.chatT ?? 1.2) - dt;
+      const maxC = s.portrait ? 2 : 3, cwh = s.portrait ? 720 : (s.stageW || 1280), chh2 = s.portrait ? Math.max(400, (s.stageH || 1260) - 480 + 24) : (s.stageH || 720);
+      const P2 = (x, y, z) => { const v = new T.Vector3(x, y, z).project(W.cam); return { x: (v.x * 0.5 + 0.5) * cwh, y: (-v.y * 0.5 + 0.5) * chh2, front: v.z < 1 }; };
+      if (W.chatT <= 0) {
+        W.chatT = 1.4 + Math.random() * 2.2;
+        const free = W.chatSlots.findIndex((c, i) => !c && i < maxC);
+        if (free >= 0 && W.view.dist < 34) {
+          const busy = new Set(W.chatSlots.filter(Boolean).map(c => c.T0.ti));
+          const cands = W.chatTables.filter(T0 => !busy.has(T0.ti) && !((W.chatCd[T0.ti] || 0) > W.t))
+            .map(T0 => ({ T0, p: P2(T0.x, 1.2, T0.z) })).filter(o => o.p.front && o.p.x > cwh * 0.08 && o.p.x < cwh * 0.92 && o.p.y > chh2 * 0.2 && o.p.y < chh2 * 0.78);
+          if (cands.length) {
+            const o = cands[Math.floor(Math.random() * cands.length)], n = o.T0.diners.length;
+            let script;
+            if (n >= 2 && Math.random() < 0.85) {
+              const pool = C.CHATS.map((c, i) => i).filter(i => Math.max(...C.CHATS[i].map(l => l[0])) < n && !W.chatUsed.includes(i));
+              const pick = pool.length ? pool[Math.floor(Math.random() * pool.length)] : Math.floor(Math.random() * C.CHATS.length);
+              W.chatUsed.push(pick); if (W.chatUsed.length > 12) W.chatUsed.shift();
+              script = C.CHATS[pick].filter(l => l[0] < n);
+            } else script = [[0, C.SOLO[Math.floor(Math.random() * C.SOLO.length)]]];
+            W.chatSlots[free] = { T0: o.T0, script, i: 0, t: 0 };
+          }
+        }
+      }
+      W.diners.forEach(P => { P.talking = false; P.listen = null; });
+      const out = [];
+      W.chatSlots.forEach((c, si) => {
+        if (!c) return;
+        const line = c.script[c.i], dur = Math.max(2.2, Math.min(5, 1.3 + line[1].length * 0.055));
+        c.t += dt;
+        if (c.t > dur) { c.i++; c.t = 0; if (c.i >= c.script.length) { W.chatCd[c.T0.ti] = W.t + 16; W.chatSlots[si] = null; return; } }
+        const L2 = c.script[c.i], D = c.T0.diners, sp = D[L2[0] % D.length];
+        sp.talking = c.t < dur - 0.35; D.forEach(o2 => { if (o2 !== sp) o2.listen = sp; });
+        if (c.t > Math.max(2.2, Math.min(5, 1.3 + L2[1].length * 0.055)) - 0.3) return;
+        const pp = P2(sp.root.position.x, sp.root.position.y + (sp.stand ? 1.75 : 1.42), sp.root.position.z);
+        if (pp.front && pp.x > -40 && pp.x < cwh + 40 && pp.y > 0 && pp.y < chh2) out.push({ slot: si, x: pp.x, y: pp.y, text: L2[1] });
+      });
+      this.chatOut = out;
+      (this.chatEls || []).forEach((el, si) => { const o = out.find(q2 => q2.slot === si); if (el && o) { el.style.left = o.x + 'px'; el.style.top = o.y + 'px'; } });
+    }
+
+    // ---------- uncle ----------
+    const U = W.uncle, angry = s.uMood === 'angry';
+    W.setFace(U, angry ? 'angry' : s.uMood === 'ok' ? 'happy' : 'neutral', (s.frame || 0) % 32 === 0);
+    const pose = C.POSES[s.pose] || C.POSES.idle;
+    const tgt = [pose[0], pose[1], -pose[2], -pose[3]];
+    for (let i = 0; i < 4; i++) W.arm[i] += (tgt[i] - W.arm[i]) * Math.min(1, k * 2.4);
+    const D2R = Math.PI / 180, active = s.pose !== 'idle';
+    // 2D "left" arm = uncle's right = local -x (armR); 2D "right" arm = local +x (armL)
+    U.armR.p.rotation.z = -W.arm[0] * D2R * 0.85; U.armR.e.rotation.z = -W.arm[1] * D2R * 0.7;
+    U.armL.p.rotation.z = -W.arm[2] * D2R * 0.85; U.armL.e.rotation.z = -W.arm[3] * D2R * 0.7;
+    const fwd = active ? -0.75 : -0.35;
+    U.armR.p.rotation.x += (fwd - U.armR.p.rotation.x) * k * 2; U.armL.p.rotation.x += (fwd - U.armL.p.rotation.x) * k * 2;
+    U.body.position.y = active ? -0.02 : Math.sin(W.t * 1.6) * 0.008;
+    U.headG.rotation.z = angry ? Math.sin(W.t * 40) * 0.04 : 0;
+    U.headG.rotation.y = s.cMood ? -0.35 : Math.sin(W.t * 0.6) * 0.12;
+    // props: the 2D pose's prop arm 'r' = screen right = local +x (armL); 'l' = armR
+    Object.values(W.props).forEach(g => { g.visible = false; });
+    if (pose[5] && W.props[pose[5]]) {
+      const g = W.props[pose[5]], arm = pose[4] === 'r' ? U.armL : U.armR;
+      if (g.parent !== arm.hand) arm.hand.add(g);
+      g.visible = true; W.propHand = arm.hand;
+    } else W.propHand = null;
+    // pour stream from the held prop into the cup
+    const liquid = { kopi: '#3a2214', teh: '#9a4e22', susu: '#f0dfae', c: '#f7f2e6', air: '#cfe3ea' }[s.pose];
+    if (liquid && W.propHand && W.cup.visible) {
+      const hp = new T.Vector3(); W.propHand.getWorldPosition(hp); hp.y -= 0.22;
+      const top = Math.max(hp.y, W.CTOP + 0.36), bot = (W.cupSurfY || W.CTOP + 0.06) + 0.004;
+      W.stream.visible = top > bot + 0.05; W.stream.material.color.set(liquid);
+      W.stream.scale.y = top - bot; W.stream.position.set(W.cup.position.x, (top + bot) / 2, W.cup.position.z);
+    } else W.stream.visible = false;
+
+    // ---------- cup ----------
+    // mirror the 8-bit cup: same layers, same heights (29px of glass in the pixel cup = the 3D glass height)
+    {
+      const A = this.cupA, G = W.cupGeom, Ls = (A && A.layers) || [];
+      const key = Ls.map(l => l.id).join(',');
+      if (key !== W.cupKey) { if (Ls.length > W.cupKey.split(',').filter(Boolean).length) W.cupPop = 1; W.cupKey = key; }
+      let cum = 0;
+      W.layers.forEach((m, i) => {
+        const l = Ls[i];
+        if (!l || l.h <= 0.05) { m.visible = false; return; }
+        const h = l.h / 29 * G.GH, y0 = G.GB + 0.004 + cum, ym = y0 + h / 2, rr = G.RB + (G.RT - G.RB) * ((ym - G.GB) / G.GH) - 0.005;
+        cum += h;
+        m.visible = true; m.position.set(0, ym, 0); m.scale.set(rr, Math.max(0.001, h), rr);
+        const ing = C.ING.find(x => x.id === l.id) || { color: '#ffffff' };
+        if (m.userData.id !== l.id) { m.userData.id = l.id; m.material.color.set(l.id === 'ais' ? '#cfe9f5' : l.id === 'air' ? '#d6eaf0' : l.id === 'gula' ? '#f6f1e4' : ing.color); m.material.transparent = l.id === 'air' || l.id === 'ais'; m.material.opacity = l.id === 'air' ? 0.75 : l.id === 'ais' ? 0.8 : 1; m.material.needsUpdate = true; }
+      });
+      const surf = G.GB + 0.004 + cum;
+      W.cupSurfY = W.CTOP + surf * W.cupInner.scale.y * W.cup.scale.y;
+      const iced = Ls.some(l => l.id === 'ais');
+      W.ice.forEach((c, i) => { c.visible = iced && cum > 0.02; if (c.visible) { const a = i * 2.1 + W.t * 0.4; c.position.set(Math.cos(a) * 0.028, surf - 0.008 + Math.sin(W.t * 3 + i) * 0.002, Math.sin(a) * 0.028); c.rotation.y = a; } });
+      const hot = !iced && cum > 0.02 && A && A.mode === 'make';
+      W.cupSteam.forEach((m, i) => { const u = m.userData; u.t = (u.t + dt * 0.7) % 1; m.position.set(Math.sin(u.t * 9 + i) * 0.025, G.GB + G.GH + 0.012 + u.t * 0.14, Math.cos(i * 1.7) * 0.025); m.scale.setScalar(0.7 + u.t * 1.2); m.material.opacity = hot ? 0.45 * Math.sin(u.t * Math.PI) : 0; m.visible = hot; });
+    }
+    W.cupPop = Math.max(0, (W.cupPop || 0) - dt * 6);
+    const cp = s.cupPhase, tgtX = cp === 'serve' ? W.CX - 0.28 : W.CX + 0.05;
+    W.cup.position.x += (tgtX - W.cup.position.x) * k;
+    const cs = cp === 'dump' ? 0.01 : 1 + W.cupPop * 0.15;
+    const cur = W.cup.scale.x + (cs - W.cup.scale.x) * k; W.cup.scale.setScalar(cur);
+    W.cup.visible = cur > 0.03 && (playing || s.phase === 'over');
+
+    // ---------- steam ----------
+    W.steam.forEach((m, i) => {
+      const u = m.userData; u.t += dt * (0.35 + (i % 5) * 0.05);
+      if (u.t > 1) { u.t = 0; u.src = (u.src + 1) % W.steamSrc.length; u.dx = (Math.random() - 0.5) * 0.1; u.dz = (Math.random() - 0.5) * 0.1; }
+      const S = W.steamSrc[u.src];
+      m.position.set(S[0] + (u.dx || 0) + Math.sin(u.t * 6 + i) * 0.04, S[1] + u.t * 0.7, S[2] + (u.dz || 0));
+      m.scale.setScalar(0.6 + u.t * 1.6); m.material.opacity = 0.55 * Math.sin(u.t * Math.PI);
+    });
+
+    // ---------- screen anchors for DOM bubbles ----------
+    const proj = (x, y, z) => { const v = new T.Vector3(x, y, z).project(W.cam); return { x: (v.x * 0.5 + 0.5) * cw, y: (-v.y * 0.5 + 0.5) * chh }; };
+    const [fx, fz] = this.slotPos(0);
+    const q = [];
+    W.cust.forEach(P => { if (P.slot > 0 && P.slot < 6 && P.opT > 0.6) { const icon = P.mood === 'impatient' ? '😤' : (P.slot % 2 ? '…' : ''); if (icon) q.push({ ...proj(P.root.position.x, 1.72, P.root.position.z), icon }); } });
+    if (W.view.dist < 26) W.diners.forEach(P => { if (P.mood === 'happy' && !P.talking && (P.anim || P.stand)) q.push({ ...proj(P.root.position.x, P.stand ? 1.72 : 1.3, P.root.position.z), icon: '😋' }); });
+    this.anc = { cust: proj(fx, 1.78, fz), uncle: proj(U.root.position.x, 1.95, U.root.position.z), cup: proj(W.cup.position.x, W.CTOP + 0.3, W.cup.position.z), q };
+    if (this.cardEl) { const p = this.cardPos(this.anc.cust); this.cardEl.style.left = p.x + 'px'; this.cardEl.style.top = p.y + 'px'; }
+    if (this.uEl) { const p = this.uPos(this.anc.uncle); this.uEl.style.left = p.x + 'px'; this.uEl.style.top = p.y + 'px'; }
+    (this.qEls || []).forEach((el, i) => { if (el && q[i]) { el.style.left = q[i].x + 'px'; el.style.top = q[i].y + 'px'; } });
+
+    // ---------- render ----------
+    if (post && W.post) {
+      const P = W.post, cy = this.anc.cust.y, onScreen = cy > 0 && cy < chh;
+      const fT = onScreen ? Math.min(0.62, Math.max(0.38, 1 - (cy + 40) / chh)) : 0.5;
+      W.focus = W.focus === undefined ? fT : W.focus + (fT - W.focus) * Math.min(1, dt * 4);
+      P.uH.focus.value = P.uV.focus.value = W.focus;
+      const amt = 1.6 * Math.max(0.25, Math.min(1, (W.view.dist - 5) / 11));
+      P.uH.amount.value = P.uV.amount.value = amt;
+      // warm glow from the sun's direction on screen (fades when the sun is behind the camera)
+      const sp = W.cam.position.clone().addScaledVector(W.sunDir, 60), fwd = new T.Vector3(); W.cam.getWorldDirection(fwd);
+      const facing = fwd.dot(W.sunDir); sp.project(W.cam);
+      P.uV.sunUv.value.set(Math.max(-1.5, Math.min(2.5, sp.x * 0.5 + 0.5)), Math.max(-1.5, Math.min(2.5, sp.y * 0.5 + 0.5)));
+      P.uV.sunAmt.value = Math.max(0, Math.min(1, facing * 1.6 + 0.35)) * W.gk; P.uV.warm.value = W.gk;
+      W.r.setRenderTarget(P.a); W.r.render(W.scene, W.cam);
+      P.quad.material = P.mH; W.r.setRenderTarget(P.b); W.r.render(P.qs, P.qc);
+      P.quad.material = P.mV; W.r.setRenderTarget(null); W.r.render(P.qs, P.qc);
+    } else {
+      W.r.setRenderTarget(null); W.r.render(W.scene, W.cam);
+    }
+  };
+  shade(hex, k) {
+    const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, Math.round(v * k)));
+    return '#' + ((1 << 24) | (c((n >> 16) & 255) << 16) | (c((n >> 8) & 255) << 8) | c(n & 255)).toString(16).slice(1);
+  }
+  defaultKeys() { return Object.fromEntries([...Component.ING, ...Component.ACTIONS].map(i => [i.id, i.key])); }
+  norm(k) { return k.length === 1 ? k.toLowerCase() : k; }
+  keyOf(id) { const k = this.state.keys || {}; return k[id] ?? this.defaultKeys()[id]; }
+  label(k) {
+    const L = { ' ': 'SPACE', Backspace: '⌫', Enter: 'ENTER', Tab: 'TAB', Shift: 'SHIFT', Control: 'CTRL', Alt: 'ALT', Meta: 'CMD', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Delete: 'DEL', CapsLock: 'CAPS' };
+    return L[k] || (k || '').toUpperCase();
+  }
+  saveKeys(keys) { try { localStorage.setItem('kopiUncle.keys', JSON.stringify(keys)); } catch (err) {} this.setState({ keys }); }
+  openControls() { if (this.state.phase === 'playing') this.setState({ phase: 'paused' }); this.setState({ showControls: true, rebinding: null }); }
+  tapIng(id, e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state;
+    if (s.phase !== 'playing' || s.resolving) return;
+    this.addIng(id);
+  }
+  tapServe(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state;
+    this.setState({ spaceDown: true }); clearTimeout(this.spaceT);
+    this.spaceT = setTimeout(() => this.setState({ spaceDown: false }), 130);
+    if (s.phase === 'title' || s.phase === 'over') return this.start();
+    if (s.phase === 'playing') this.serve();
+  }
+  tapDump(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state;
+    if (s.phase !== 'playing' || s.resolving) return;
+    if (s.cur.length) { this.sayUncle('Tsk.', 'grumpy', 900); this.sfx('dump'); }
+    this.setState({ cur: [] });
+  }
+  tapPause(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state;
+    if (s.phase === 'playing') this.setState({ phase: 'paused' });
+    else if (s.phase === 'paused' && !s.showControls) { this.last = Date.now(); this.setState({ phase: 'playing' }); }
+  }
+  ingFor(key) { const k = this.state.keys || {}; return Component.ING.find(i => (k[i.id] || i.key) === key); }
+
+  step() {
+    const now = Date.now(), dt = (now - this.last) / 1000; this.last = now;
+    const s = this.state;
+    this.setState({ frame: (s.frame || 0) + 1 });
+    this.syncAudio();
+    if (s.phase !== 'playing') return;
+    const timeLeft = Math.max(0, s.timeLeft - dt);
+    const patience = s.resolving ? s.patience : Math.max(0, s.patience - dt);
+    this.setState({ timeLeft, patience });
+    if (timeLeft <= 0) return this.end('Time up');
+    if (!s.resolving && patience <= 0) this.resolve('timeout');
+  }
+
+  handleKey(e) {
+    const s = this.state;
+    const k = this.norm(e.key);
+    if (s.rebinding) {
+      e.preventDefault();
+      if (k === 'Escape') return this.setState({ rebinding: null });
+      const keys = { ...s.keys };
+      const clash = Object.keys(keys).find(id => keys[id] === k && id !== s.rebinding);
+      if (clash) keys[clash] = keys[s.rebinding];
+      keys[s.rebinding] = k;
+      this.saveKeys(keys);
+      return this.setState({ rebinding: null });
+    }
+    if (s.showControls) {
+      if (k === 'Escape' || k === 'Enter') { e.preventDefault(); this.setState({ showControls: false }); }
+      return;
+    }
+    if (k === 'm' && !Object.values(s.keys || {}).includes('m') && !e.repeat && !e.metaKey && !e.ctrlKey) return this.toggleSound();
+    if (k === this.keyOf('serve')) {
+      e.preventDefault();
+      if (e.repeat) return;
+      this.setState({ spaceDown: true });
+      if (s.phase === 'title' || s.phase === 'over') return this.start();
+      if (s.phase === 'playing') return this.serve();
+      return;
+    }
+    if (this.camKey(k, e)) return;
+    if (k === 'Escape') {
+      if (s.phase === 'playing') this.setState({ phase: 'paused' });
+      else if (s.phase === 'paused') { this.last = Date.now(); this.setState({ phase: 'playing' }); }
+      return;
+    }
+    if (s.phase !== 'playing' || s.resolving) return;
+    if (k === this.keyOf('dump')) {
+      e.preventDefault();
+      if (s.cur.length) { this.sayUncle('Tsk.', 'grumpy', 900); this.sfx('dump'); }
+      return this.setState({ cur: [] });
+    }
+    if (e.repeat || e.metaKey || e.ctrlKey) return;
+    const ing = this.ingFor(k);
+    if (!ing) return;
+    this.addIng(ing.id);
+  }
+
+  addIng(id) {
+    if (this.state.cur.length >= 6) { this.sfx('full'); return this.sayUncle('Full already!', 'grumpy', 800); }
+    this.sfx('ing', Component.ING.findIndex(i => i.id === id));
+    this.setState(s => ({ cur: [...s.cur, id], pose: id, pressed: id }));
+    clearTimeout(this.poseT); clearTimeout(this.pressT);
+    this.poseT = setTimeout(() => this.setState({ pose: 'idle' }), 380);
+    this.pressT = setTimeout(() => this.setState({ pressed: null }), 140);
+  }
+
+  sayUncle(line, mood, ms) {
+    clearTimeout(this.uLineT);
+    this.setState({ uLine: line, uMood: mood });
+    this.uLineT = setTimeout(() => this.setState({ uLine: null, uMood: 'grumpy' }), ms);
+  }
+
+  makeOrders(from, n, menu, prevCust) {
+    const C = Component, pool = C.DRINKS.slice(0, menu);
+    let prev = prevCust ?? -1;
+    return Array.from({ length: n }, (_, i) => {
+      let ci; do { ci = Math.floor(Math.random() * C.CUSTS.length); } while (ci === prev);
+      prev = ci;
+      const drink = this.pick(pool);
+      return { id: from + i, ci, drink, cust: C.CUSTS[ci], line: this.pick(C.ORDER_LINES).replace('{d}', drink.name) };
+    });
+  }
+  levelCfg(level) {
+    return {
+      patience: Math.max(6, 22 - (level - 1) * 2),
+      menu: Math.min(15, 6 + Math.floor((level - 1) * 1.5)),
+      bonus: Math.max(2.5, 8 - (level - 1) * 0.75),
+    };
+  }
+  start() {
+    const D = Component.DIFF[this.state.diff];
+    const orders = this.makeOrders(0, D.orders, D.menu);
+    clearTimeout(this.resT);
+    this.last = Date.now();
+    this.setState({
+      phase: 'playing', orders, front: 0, cur: [], timeLeft: D.time, timeMax: D.time,
+      endless: !!D.endless, level: 1, menu: D.menu, streak: 0, bestStreak: 0, banner: D.endless ? { id: Date.now(), title: 'LEVEL 1', sub: Component.LEVELS[0] } : null, newBest: false,
+      patience: D.patience, patienceMax: D.patience, money: 0,
+      stats: { correct: 0, wrong: 0, timeout: 0, tips: 0 }, resolving: false,
+      cMood: null, cLine: null, uMood: 'grumpy', uLine: null, pose: 'idle', cupPhase: 'make', float: null,
+    });
+  }
+
+  serve() {
+    const s = this.state;
+    if (s.resolving || !s.cur.length) return;
+    const want = [...s.orders[s.front].drink.r].sort().join(',');
+    const got = [...s.cur].sort().join(',');
+    this.resolve(want === got ? 'correct' : 'wrong');
+  }
+
+  resolve(kind) {
+    const s = this.state, C = Component;
+    const d = s.orders[s.front].drink;
+    let money = s.money, stats = { ...s.stats }, cLine, uLine, cMood, uMood, float;
+    const fid = Date.now();
+    if (kind === 'correct') {
+      const tip = s.patience / s.patienceMax > 0.6 ? 20 : 0;
+      money += d.p + tip; stats.correct++; stats.tips += tip;
+      cMood = 'happy'; uMood = 'ok'; cLine = this.pick(C.HAPPY);
+      uLine = this.pick(C.U_OK).replace('{p}', this.fmt(d.p));
+      float = { id: fid, text: '+' + this.fmt(d.p) + (tip ? '  +' + this.fmt(tip) + ' tip' : ''), good: true };
+    } else if (kind === 'wrong') {
+      stats.wrong++; cMood = 'angry'; uMood = 'angry';
+      cLine = this.pick(C.ANGRY).replace('{d}', d.name); uLine = this.pick(C.U_BAD);
+      float = { id: fid, text: 'No pay!', good: false };
+    } else {
+      stats.timeout++; cMood = 'angry'; uMood = 'angry';
+      cLine = this.pick(C.TIMEOUT); uLine = this.pick(C.U_TIMEOUT);
+      float = { id: fid, text: 'Walked off', good: false };
+    }
+    const extra = {};
+    if (s.endless) {
+      if (kind === 'correct') {
+        const cfg = this.levelCfg(s.level);
+        const fast = s.patience / s.patienceMax > 0.6;
+        const streak = s.streak + 1;
+        const add = Math.round((cfg.bonus + (fast ? 1.5 : 0) + Math.min(3, Math.floor(streak / 3))) * 10) / 10;
+        extra.timeLeft = s.timeLeft + add;
+        extra.streak = streak; extra.bestStreak = Math.max(s.bestStreak, streak);
+        float = { ...float, text: float.text + '   +' + add + 's' + (streak >= 3 ? '  x' + streak : '') };
+        const level = 1 + Math.floor(stats.correct / 5);
+        if (level > s.level) {
+          const nc = this.levelCfg(level);
+          Object.assign(extra, { level, menu: nc.menu, patienceMax: nc.patience, banner: { id: fid + 1, title: 'LEVEL ' + level, sub: C.LEVELS[Math.min(level - 1, C.LEVELS.length - 1)] + ' · ' + nc.patience + 's patience' + (nc.menu > s.menu ? ' · new drinks' : '') } });
+        }
+      } else {
+        extra.streak = 0;
+        float = { ...float, text: float.text + '   no time' };
+      }
+    }
+    clearTimeout(this.uLineT);
+    if (kind === 'correct') { this.sfx('coin'); if (stats.tips > s.stats.tips) this.sfx('tip'); }
+    else this.sfx(kind === 'wrong' ? 'wrong' : 'timeout');
+    if (extra.banner) setTimeout(() => this.sfx('level'), 380);
+    this.setState({ resolving: true, money, stats, cMood, cLine, uMood, uLine, float, cupPhase: kind === 'timeout' ? 'dump' : 'serve', ...extra });
+    this.resT = setTimeout(() => this.advance(), kind === 'correct' ? 850 : 1300);
+  }
+
+  advance() {
+    const s = this.state;
+    const front = s.front + 1;
+    let orders = s.orders;
+    if (s.endless && orders.length - front < 8) {
+      const last = orders[orders.length - 1];
+      orders = [...orders, ...this.makeOrders(orders.length, 6, s.menu, last ? last.ci : -1)];
+    }
+    if (front >= orders.length) return this.end('Queue cleared');
+    this.setState({ orders, front, cur: [], cupPhase: 'make', resolving: false, cMood: null, cLine: null, patience: s.patienceMax });
+    this.uLineT = setTimeout(() => this.setState({ uLine: null, uMood: 'grumpy' }), 700);
+  }
+
+  end(reason) {
+    clearTimeout(this.resT);
+    const s = this.state;
+    let best = 0, newBest = false;
+    if (s.endless) {
+      try { best = JSON.parse(localStorage.getItem('kopiUncle.best')) || { money: 0, level: 0, served: 0 }; } catch (e) { best = { money: 0, level: 0, served: 0 }; }
+      if (s.money > (best.money || 0)) { newBest = true; best = { money: s.money, level: s.level, served: s.stats.correct }; try { localStorage.setItem('kopiUncle.best', JSON.stringify(best)); } catch (e) {} }
+    }
+    const tot = s.endless ? 0 : (s.orders.length || 1);
+    const good = s.endless ? (newBest || (s.level || 1) >= 3) : s.stats.correct / tot >= 0.6;
+    if (this.chip) { this.chip.stop(); this.audioPhase = 'over'; }
+    this.sfx(good ? 'win' : 'lose');
+    this.setState({ phase: 'over', overReason: reason, resolving: false, best, newBest });
+  }
+
+  renderVals() {
+    const s = this.state, C = Component;
+    const showHints = this.props.showHints ?? true;
+    const keys = s.keys || Object.fromEntries(C.ING.map(i => [i.id, i.key]));
+    const K = id => this.label(keys[id] ?? '');
+    const D = C.DIFF[s.diff];
+    const order = s.orders[s.front];
+    const playing = s.phase === 'playing' || s.phase === 'paused';
+
+    const angry = s.uMood === 'angry';
+    const pPanelTop = (s.stageH || 1260) - 480;
+    const [sceneW, sceneH] = this.sceneSize();
+    const A = this.anc || {}, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const ca = A.cust || { x: sceneW * 0.42, y: sceneH * 0.45 }, ua = A.uncle || { x: sceneW * 0.62, y: sceneH * 0.2 }, cupA = A.cup || { x: sceneW * 0.5, y: sceneH * 0.5 };
+
+    // bubble
+    const chips = order ? order.drink.r.map(id => {
+      const ing = C.ING.find(i => i.id === id);
+      const added = s.cur.filter(x => x === id).length;
+      const need = order.drink.r.filter(x => x === id).length;
+      return { key: K(id), name: ing.name, color: ing.color, bg: added >= need ? '#dcefe3' : '#f6efe9', border: added >= need ? '#3f9e6b' : '#eadfd8' };
+    }).filter((h, i, a) => a.findIndex(x => x.name === h.name) === i)
+      .map(h => ({ ...h, name: h.name + (order.drink.r.filter(x => C.ING.find(i => i.id === x).name === h.name).length > 1 ? ' ×2' : '') })) : [];
+
+    const pPct = (s.patience / s.patienceMax) * 100;
+    const tPct = (s.timeLeft / s.timeMax) * 100;
+    const secs = Math.ceil(s.timeLeft);
+
+    const bannerEl = s.banner && playing ? React.createElement('div', {
+      key: s.banner.id,
+      style: { position: 'absolute', left: sceneW / 2, top: sceneH * 0.4, transform: 'translate(-50%,-50%)', zIndex: 30, pointerEvents: 'none', textAlign: 'center', animation: 'banner 2.2s ease-out forwards', opacity: 0 }
+    }, React.createElement('div', { style: { fontFamily: "'Pixelify Sans',sans-serif", fontWeight: 700, fontSize: 64, color: '#fffdf8', textShadow: '0 5px 0 #2d6a5a, 0 12px 24px rgba(40,20,30,.35)', lineHeight: 1 } }, s.banner.title),
+       React.createElement('div', { style: { marginTop: 10, display: 'inline-block', background: '#fffdf8', color: '#2d6a5a', fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 18, padding: '8px 16px', borderRadius: 999, boxShadow: '0 4px 0 rgba(60,40,40,.18)' } }, s.banner.sub)) : null;
+    const floatEl = s.float ? React.createElement('div', {
+      key: s.float.id,
+      style: { position: 'absolute', left: cl(cupA.x - 60, 10, sceneW - 420), top: cupA.y - 40, fontFamily: "'Pixelify Sans',sans-serif", fontWeight: 700, fontSize: 26, color: s.float.good ? '#1f7a45' : '#c8202a', whiteSpace: 'nowrap', animation: 'floatUp 1.1s ease-out forwards', zIndex: 10, textShadow: '0 2px 0 #fff, 0 -2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff' }
+    }, s.float.text) : null;
+
+    const keycaps = C.ING.map(ing => {
+      const down = s.pressed === ing.id;
+      return {
+        key: K(ing.id), name: ing.name, sub: ing.sub, color: ing.color,
+        keyStyle: { minWidth: s.compact ? 26 : 32, height: s.compact ? 26 : 32, padding: '0 6px', boxSizing: 'border-box', borderRadius: 9, background: '#2d2a26', color: '#ffffff', fontFamily: "'Nunito',system-ui,sans-serif", fontWeight: 900, fontSize: K(ing.id).length > 2 ? 12 : (s.compact ? 16 : 19), lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 -3px 0 rgba(0,0,0,.45)' },
+        tap: e => this.tapIng(ing.id, e),
+        hasCount: s.cur.includes(ing.id), count: '×' + s.cur.filter(x => x === ing.id).length,
+        pStyle: { cursor: 'pointer', boxSizing: 'border-box', padding: '12px 12px 14px', borderRadius: 18, background: down ? '#ffe7b0' : '#f6efe9', boxShadow: down ? 'inset 0 -2px 0 #e0cfc6' : 'inset 0 -6px 0 #e0cfc6', transform: down ? 'translateY(4px)' : 'none', transition: 'transform .06s, background .1s', display: 'flex', flexDirection: 'column', minHeight: 0, touchAction: 'manipulation' },
+        nameSize: s.compact ? 13 : 15, subStyle: s.compact ? { display: 'none' } : { fontSize: 11, fontWeight: 700, color: '#8a7470' },
+        style: { cursor: 'pointer', flex: '1 1 0', minWidth: 0, maxWidth: 108, height: s.compact ? 90 : 106, boxSizing: 'border-box', padding: s.compact ? '8px 9px' : '10px 12px', borderRadius: 16, background: down ? '#ffe7b0' : '#f6efe9', boxShadow: down ? 'inset 0 -2px 0 #e0cfc6' : 'inset 0 -6px 0 #e0cfc6', transform: down ? 'translateY(4px)' : 'none', transition: 'transform .06s, background .1s', display: 'flex', flexDirection: 'column' },
+      };
+    });
+    const ready = s.cur.length && playing;
+    const spaceStyle = { height: 70, cursor: 'pointer', boxSizing: 'border-box', padding: '0 20px', borderRadius: 18, background: ready ? '#2d6a5a' : '#efe4df', color: ready ? '#fff' : '#8a7470', boxShadow: s.spaceDown ? 'inset 0 -2px 0 rgba(0,0,0,.2)' : 'inset 0 -6px 0 ' + (ready ? '#1f4d41' : '#d9c9c2'), transform: s.spaceDown ? 'translateY(4px)' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', transition: 'transform .06s, background .15s' };
+
+    const st = s.stats, total = s.endless ? Math.max(1, st.correct + st.wrong + st.timeout) : (s.orders.length || 1);
+    const ratio = st.correct / total;
+    const lvl = s.level || 1;
+    const overTitle = s.endless ? (s.newBest ? 'New personal best!' : 'Reached level ' + lvl) : ratio >= 0.9 ? 'Stall still standing' : ratio >= 0.6 ? 'Can lah' : ratio >= 0.3 ? 'Customers complain' : 'Stall kena boycott';
+    const overQuote = s.endless ? (lvl >= 6 ? 'Wah. You can take over my stall.' : lvl >= 4 ? 'Steady lah. Still can faster.' : lvl >= 2 ? 'Ok lor. Tomorrow try again.' : 'Aiyoh. Kopi also cannot make.') : ratio >= 0.9 ? 'Not bad. Tomorrow come again.' : ratio >= 0.6 ? 'Ok lor. Some people never pay.' : ratio >= 0.3 ? 'Aiyoh, my back pain already.' : 'Wah lao. Tomorrow I close shop.';
+
+    return {
+      scale: s.scale, boxW: (s.stageW || 1280) * s.scale, boxH: (s.stageH || 720) * s.scale,
+      stageW: s.stageW || 1280, stageH: s.stageH || 720,
+      portrait: !!s.portrait, landscape: !s.portrait,
+      sceneW, sceneH, hudGap: s.portrait ? 14 : 20, diffCols: s.portrait ? 2 : 4,
+      showMenu: !!s.showMenu, toggleMenu: e => { if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur(); this.setState({ showMenu: !s.showMenu }); },
+      ratingText: (() => { const n = st.correct + st.wrong + st.timeout; return ((5 * st.correct + 10) / (n + 2)).toFixed(1); })(),
+      chatBubbles: (this.chatOut || []).map(o => ({ text: o.text, ref: this.chatRef(o.slot), style: { position: 'absolute', left: o.x, top: o.y, transform: 'translate(-50%,-100%)', zIndex: 5, pointerEvents: 'none', maxWidth: 200 } })),
+      qBubbles: (playing ? (A.q || []) : []).map((b, i) => ({ icon: b.icon, ref: this.qRef(i), style: { position: 'absolute', left: b.x, top: b.y, transform: 'translate(-50%,-100%)', zIndex: 6, pointerEvents: 'none' } })),
+      cardRef: this.cardRef, uRef: this.uRef,
+      camLeft: e => this.cam('left', e), camRight: e => this.cam('right', e), camIn: e => this.cam('in', e), camOut: e => this.cam('out', e), camReset: e => this.cam('reset', e),
+      showCup: playing, cupRef: this.cupRef,
+      cupBoxStyle: s.portrait ? { position: 'absolute', left: 16, top: pPanelTop - 200, padding: '8px 8px 6px', zIndex: 21 } : { position: 'absolute', left: 16, bottom: (s.compact ? 112 : 132) + 26, padding: '8px 8px 6px', zIndex: 21, transform: s.compact ? 'scale(.8)' : 'none', transformOrigin: 'left bottom' },
+      cupLabel: s.cur.length ? s.cur.length + ' in cup' : 'empty cup', cupAria: 'Cup with ' + (s.cur.length ? s.cur.map(id => (C.ING.find(i => i.id === id) || {}).name).join(', ') : 'nothing yet'),
+      camBarStyle: s.portrait ? { position: 'absolute', right: 16, top: pPanelTop - 62, display: 'flex', gap: 8, zIndex: 21 } : { position: 'absolute', right: 16, bottom: (s.compact ? 112 : 132) + 26, display: 'flex', gap: 8, zIndex: 21 },
+      camHelp: s.touch ? 'Drag to rotate · pinch to zoom · two fingers to pan' : 'Drag to rotate · scroll to zoom · right-drag to pan · arrow keys, + and −',
+      serveText: s.compact ? 'Serve' : 'Serve drink', dockH: s.compact ? 112 : 132, dockGap: s.compact ? 8 : 10, serveW: s.compact ? 200 : 250,
+      titlePad: s.compact ? '20px 26px' : '30px 38px', titleGap: s.compact ? 12 : 18, titleSize: s.compact ? 44 : 60,
+      bubbleW: s.portrait ? 440 : 320, bubbleFont: s.portrait ? 26 : 20,
+      hostRef: this.hostRef, show3dMsg: !!this.msg3d, msg3d: this.msg3d || '',
+      bubbleX: this.cardPos(ca).x, bubbleY: this.cardPos(ca).y,
+      bubbleTf: s.portrait ? 'translate(-50%,-100%)' : 'translate(-100%,-30%)',
+      tailStyle: s.portrait ? { position: 'absolute', left: '50%', bottom: -9, marginLeft: -10, width: 0, height: 0, borderLeft: '10px solid transparent', borderRight: '10px solid transparent', borderTop: '10px solid #fffdf8' } : { position: 'absolute', right: -9, top: 26, width: 0, height: 0, borderTop: '10px solid transparent', borderBottom: '10px solid transparent', borderLeft: '10px solid #fffdf8' },
+      uLineX: this.uPos(ua).x, uLineY: this.uPos(ua).y,
+      pPanelTop,
+      showSceneBubble: playing && !!order, showSceneULine: !!s.uLine && playing,
+      pServeStyle: { flex: 1, cursor: 'pointer', borderRadius: 18, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, background: ready ? '#2d6a5a' : '#efe4df', color: ready ? '#fff' : '#8a7470', boxShadow: s.spaceDown ? 'inset 0 -2px 0 rgba(0,0,0,.2)' : 'inset 0 -7px 0 ' + (ready ? '#1f4d41' : '#d9c9c2'), transform: s.spaceDown ? 'translateY(4px)' : 'none', transition: 'transform .06s, background .15s' },
+      cupText: s.cur.length ? s.cur.length + ' in cup · hand it over' : 'add ingredients first',
+      tapServe: e => this.tapServe(e), tapDump: e => this.tapDump(e), tapPause: e => this.tapPause(e),
+      tapSound: e => this.toggleSound(e),
+      soundLabel: s.muted ? '♪ OFF' : '♪ ON', soundIcon: s.muted ? '×' : '♪',
+      soundAria: s.muted ? 'Turn sound on' : 'Turn sound off',
+      soundColor: s.muted ? '#8a7470' : '#2d6a5a',
+      soundBtnBg: s.muted ? '#efe4df' : '#2d6a5a', soundBtnFg: s.muted ? '#2d2a26' : '#ffffff',
+      nowPlaying: s.muted ? 'Off · press M or the button to turn on' : 'Rasa Sayang & Chan Mali Chan, chiptune',
+      startPrompt: s.touch ? 'Tap to open stall' : 'Press ' + K('serve') + ' to open stall',
+      nextPrompt: s.touch ? 'Next shift' : K('serve') + ' · Next shift',
+      timeText: playing || s.phase === 'over' ? Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') : Math.floor(D.time / 60) + ':' + String(D.time % 60).padStart(2, '0'),
+      timePct: playing ? (s.endless ? Math.min(100, s.timeLeft / 60 * 100) : tPct) : 100,
+      timerColor: playing && (s.endless ? s.timeLeft < 10 : tPct < 20) ? '#d8392b' : '#2d2a26',
+      queueLabel: (playing || s.phase === 'over') ? (s.endless ? 'LEVEL' : 'QUEUE') : (D.endless ? 'LEVEL' : 'QUEUE'),
+      queueLeft: (playing || s.phase === 'over') ? (s.endless ? lvl + (s.streak >= 3 ? ' · x' + s.streak : '') : s.orders.length - s.front) : (D.endless ? 1 : D.orders),
+      servedText: s.endless && (playing || s.phase === 'over') ? String(st.correct) : D.endless && !playing ? '0' : st.correct + '/' + (playing || s.phase === 'over' ? s.orders.length : D.orders),
+      angryCount: st.wrong + st.timeout,
+      moneyText: this.fmt(s.money),
+      menuRows: C.DRINKS.slice(0, playing && s.endless ? s.menu : D.menu).map(d => ({ name: d.name, price: this.fmt(d.p), keys: d.r.map(K).join('+') })),
+      showBubble: playing && !!order,
+      bubbleName: order ? order.cust.name : '',
+      bubbleText: s.cLine || (order ? order.line : ''),
+      bubbleColor: s.cMood === 'angry' ? '#c8202a' : s.cMood === 'happy' ? '#1f7a45' : '#2d2a26',
+      showChips: showHints && !s.cMood,
+      chips,
+      patiencePct: pPct, patienceColor: pPct > 60 ? '#3f9e6b' : pPct > 30 ? '#e8a21f' : '#d8392b',
+      hasULine: !!s.uLine && playing, uLine: s.uLine || '',
+      uLineBg: angry ? '#d8392b' : '#fffdf8', uLineColor: angry ? '#ffffff' : '#2d2a26',
+      floatEl, bannerEl, keycaps, spaceStyle,
+      isTitle: s.phase === 'title', isPaused: s.phase === 'paused', isOver: s.phase === 'over',
+      diffs: Object.entries(C.DIFF).map(([id, d]) => ({
+        label: d.label, desc: d.desc, pick: () => { this.sfx('blip'); this.setState({ diff: id }); },
+        style: { cursor: 'pointer', padding: '12px 14px', borderRadius: 16, background: s.diff === id ? '#2d6a5a' : '#f6efe9', color: s.diff === id ? '#ffffff' : '#2d2a26', boxShadow: 'inset 0 -5px 0 ' + (s.diff === id ? '#1f4d41' : '#e0cfc6'), display: 'flex', flexDirection: 'column', gap: 4 },
+      })),
+      bindings: [...C.ING, ...C.ACTIONS].map(ing => {
+        const on = s.rebinding === ing.id;
+        return {
+          key: on ? 'PRESS A KEY' : K(ing.id), name: ing.name, sub: ing.sub, color: ing.color,
+          rebind: () => this.setState({ rebinding: on ? null : ing.id }),
+          style: { cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '8px 10px 8px 12px', borderRadius: 14, background: on ? '#ffe7b0' : '#f6efe9', border: '2px solid ' + (on ? '#d8392b' : 'transparent') },
+          capStyle: { fontFamily: "'Nunito',system-ui,sans-serif", fontWeight: 900, fontSize: on ? 12 : 17, minWidth: 40, height: 36, padding: '0 10px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: on ? '#d8392b' : '#2d2a26', color: '#fff', borderRadius: 10, boxShadow: 'inset 0 -4px 0 rgba(0,0,0,.35)', whiteSpace: 'nowrap' },
+        };
+      }),
+      showControls: s.showControls,
+      rebindHint: s.rebinding ? 'Press any key… (Esc to cancel)' : 'Click an action, then press a key',
+      rebindHintColor: s.rebinding ? '#c8202a' : '#8a7470',
+      openControls: () => this.openControls(),
+      closeControls: () => this.setState({ showControls: false, rebinding: null }),
+      resetKeys: () => { this.saveKeys(this.defaultKeys()); this.setState({ rebinding: null }); },
+      serveLabel: K('serve'), dumpLabel: K('dump'),
+      keySummary: C.ING.map(i => K(i.id)).join(' ') + ' · ' + K('serve') + ' serve · ' + K('dump') + ' throw' + (Object.values(keys).includes('m') ? '' : ' · M sound'),
+      start: () => this.start(),
+      quit: () => { clearTimeout(this.resT); this.setState({ phase: 'title', orders: [], cur: [], money: 0, stats: { correct: 0, wrong: 0, timeout: 0, tips: 0 } }); },
+      overReason: (s.overReason || '').toUpperCase(),
+      overTitle, overQuote,
+      overStats: s.endless ? [
+        { label: 'EARNED', value: this.fmt(s.money) },
+        { label: 'SERVED', value: String(st.correct) },
+        { label: 'BEST STREAK', value: 'x' + (s.bestStreak || 0) },
+        { label: 'BEST EVER', value: this.fmt((s.best && s.best.money) || s.money) + ' · L' + ((s.best && s.best.level) || lvl) },
+      ] : [
+        { label: 'EARNED', value: this.fmt(s.money) },
+        { label: 'CORRECT', value: st.correct + '/' + total },
+        { label: 'WRONG', value: String(st.wrong) },
+        { label: 'WALKED OFF', value: String(st.timeout) },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
